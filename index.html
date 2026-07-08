@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DontPayFull — Never overpay again</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1a2233; --muted:#6b7486;
+    --brand:#0e7a4d; --brand-lt:#e6f4ee; --accent:#f59e0b;
+    --line:#e5e8ee; --danger:#c2410c; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+  .logo{font-size:20px;font-weight:800;color:var(--brand)}
+  .logo span{color:var(--accent)}
+  .tag{font-size:12px;color:var(--muted)}
+  main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  .hero{text-align:center;margin-bottom:22px}
+  .hero h1{font-size:26px;margin-bottom:6px}
+  .hero p{color:var(--muted);font-size:14px}
+  .searchwrap{display:flex;gap:8px;max-width:640px;margin:18px auto 10px}
+  #search{flex:1;padding:13px 16px;font-size:15px;border:2px solid var(--line);border-radius:var(--radius);outline:none;background:var(--card)}
+  #search:focus{border-color:var(--brand)}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+  .chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;color:var(--muted)}
+  .chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+  .pcard:hover{box-shadow:0 6px 20px rgba(20,40,80,.10);transform:translateY(-2px)}
+  .pcard .emoji{font-size:34px}
+  .pcard h3{font-size:15px;margin:8px 0 4px}
+  .pcard .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .pcard .range{margin-top:8px;font-size:13px;color:var(--muted)}
+  .pcard .best{color:var(--brand);font-weight:700;font-size:17px}
+  .save-badge{display:inline-block;background:var(--brand-lt);color:var(--brand);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:6px}
+  /* detail view */
+  .back{background:none;border:none;color:var(--brand);font-size:14px;cursor:pointer;margin-bottom:14px;font-weight:600}
+  .dhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .dhead .emoji{font-size:46px}
+  .dhead h2{font-size:21px}
+  .dhead .cat{font-size:12px;color:var(--muted)}
+  .offer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;position:relative}
+  .offer.best{border:2px solid var(--brand);box-shadow:0 4px 18px rgba(14,122,77,.12)}
+  .bestflag{position:absolute;top:-11px;left:16px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .orow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .store{font-weight:700;font-size:16px}
+  .ship{font-size:12px;color:var(--muted);margin-top:2px}
+  .prices{text-align:right}
+  .final{font-size:22px;font-weight:800;color:var(--brand)}
+  .was{font-size:13px;color:var(--muted);text-decoration:line-through}
+  .savings{font-size:12px;color:var(--brand);font-weight:600}
+  .stack{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
+  .stack .line{display:flex;justify-content:space-between;padding:2px 0;color:var(--ink)}
+  .stack .line .lbl{color:var(--muted)}
+  .stack .line .neg{color:var(--brand);font-weight:600}
+  .codepill{display:inline-block;background:#fff7e8;border:1px dashed var(--accent);color:#92600a;font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px}
+  .totalsave{background:var(--brand-lt);border-radius:10px;padding:10px 14px;margin:4px 0 18px;font-size:14px;color:var(--brand);font-weight:600}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.5}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DontPay<span>Full</span></div>
+  <div class="tag">compare · stack offers · pay the lowest price</div>
+</header>
+<main>
+  <div id="home">
+    <div class="hero">
+      <h1>One search. Every store. Best final price.</h1>
+      <p>We compare prices across retailers, then stack coupons, promos and cashback to find what you'd <b>actually</b> pay.</p>
+    </div>
+    <div class="searchwrap"><input id="search" type="search" placeholder="Search a product… try 'airpods', 'milk', 'jeans'"></div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">No matches — try another search.</div>
+    <p class="note">Prototype with demo data. In production, prices come from live retailer feeds; coupons and cashback from affiliate networks and crowdsourcing.</p>
+  </div>
+  <div id="detail" style="display:none"></div>
+</main>
+
+<script>
+const fmt = n => '$' + n.toFixed(2);
+
+/* ---------- demo catalog ---------- */
+const CATALOG = [
+ {id:1, name:"Apple AirPods Pro (2nd gen, USB-C)", cat:"Electronics", emoji:"🎧", offers:[
+   {store:"Amazon", price:199.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:189.00, ship:0, coupons:[{type:"fixed", val:10, label:"App-only promo", code:"SAVE10", stack:true}], cashback:{src:"Cashback portal", pct:2}},
+   {store:"Best Buy", price:199.99, ship:0, coupons:[{type:"pct", val:5, label:"Member coupon", code:"MYBBY5", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
+   {store:"Target", price:194.99, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
+ ]},
+ {id:2, name:'Samsung 55" 4K Smart TV (CU7000)', cat:"Electronics", emoji:"📺", offers:[
+   {store:"Amazon", price:327.99, ship:0, coupons:[{type:"fixed", val:20, label:"On-page coupon", stack:true}], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:317.00, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:2}},
+   {store:"Best Buy", price:349.99, ship:0, coupons:[{type:"fixed", val:30, label:"Open-box promo", code:"OPENBOX30", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
+   {store:"Costco", price:329.99, ship:0, coupons:[{type:"fixed", val:25, label:"Member savings", stack:true}], cashback:{src:"Executive 2%", pct:2}},
+ ]},
+ {id:3, name:"Anker 20K Power Bank (USB-C)", cat:"Electronics", emoji:"🔋", offers:[
+   {store:"Amazon", price:49.99, ship:0, coupons:[{type:"pct", val:15, label:"Clip coupon", stack:true},{type:"pct", val:5, label:"Subscribe promo", code:"ANKER5", stack:true}], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:52.99, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:2}},
+   {store:"Target", price:54.99, ship:0, coupons:[{type:"pct", val:10, label:"Circle offer", stack:true}], cashback:{src:"Circle offer", pct:1}},
+ ]},
+ {id:4, name:"Nintendo Switch OLED", cat:"Electronics", emoji:"🎮", offers:[
+   {store:"Amazon", price:349.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:339.00, ship:0, coupons:[{type:"fixed", val:15, label:"Rollback promo", stack:true}], cashback:{src:"Cashback portal", pct:2}},
+   {store:"Best Buy", price:349.99, ship:0, coupons:[{type:"fixed", val:25, label:"Member deal", code:"SWITCH25", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
+   {store:"GameStop", price:344.99, ship:4.99, coupons:[{type:"pct", val:5, label:"Pro member", stack:true}], cashback:{src:"Pro points", pct:2}},
+ ]},
+ {id:5, name:"Whole Milk, 1 Gallon", cat:"Groceries", emoji:"🥛", offers:[
+   {store:"Walmart", price:3.18, ship:0, coupons:[], cashback:{src:"Receipt app", pct:5}},
+   {store:"Kroger", price:3.49, ship:0, coupons:[{type:"fixed", val:0.50, label:"Digital coupon", stack:true}], cashback:{src:"Receipt app", pct:5}},
+   {store:"Target", price:3.59, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
+   {store:"Costco", price:2.99, ship:0, coupons:[], cashback:{src:"Executive 2%", pct:2}},
+ ]},
+ {id:6, name:"Eggs, Large Grade A (12 ct)", cat:"Groceries", emoji:"🥚", offers:[
+   {store:"Walmart", price:2.92, ship:0, coupons:[], cashback:{src:"Receipt app", pct:5}},
+   {store:"Kroger", price:3.29, ship:0, coupons:[{type:"fixed", val:0.35, label:"Digital coupon", stack:true},{type:"fixed", val:0.25, label:"Cashback app offer", stack:true}], cashback:{src:"Receipt app", pct:3}},
+   {store:"Aldi", price:2.65, ship:0, coupons:[], cashback:{src:"—", pct:0}},
+   {store:"Target", price:3.19, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
+ ]},
+ {id:7, name:"Tide Pods (81 ct)", cat:"Groceries", emoji:"🧺", offers:[
+   {store:"Amazon", price:26.24, ship:0, coupons:[{type:"fixed", val:3, label:"Clip coupon", stack:true},{type:"pct", val:5, label:"Subscribe & Save", stack:true}], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:25.97, ship:0, coupons:[{type:"fixed", val:2, label:"Manufacturer coupon", stack:true}], cashback:{src:"Receipt app", pct:4}},
+   {store:"Kroger", price:27.99, ship:0, coupons:[{type:"fixed", val:3, label:"Digital coupon", stack:true},{type:"fixed", val:2, label:"Cashback app offer", stack:true}], cashback:{src:"Receipt app", pct:3}},
+   {store:"Costco", price:28.99, ship:0, coupons:[{type:"fixed", val:5.5, label:"Member savings", stack:true}], cashback:{src:"Executive 2%", pct:2}},
+ ]},
+ {id:8, name:"Ground Coffee, 30oz (House Blend)", cat:"Groceries", emoji:"☕", offers:[
+   {store:"Amazon", price:17.99, ship:0, coupons:[{type:"pct", val:20, label:"Clip coupon", stack:true}], cashback:{src:"Card offer", pct:1}},
+   {store:"Walmart", price:16.48, ship:0, coupons:[], cashback:{src:"Receipt app", pct:4}},
+   {store:"Kroger", price:18.99, ship:0, coupons:[{type:"fixed", val:2, label:"Digital coupon", stack:true}], cashback:{src:"Receipt app", pct:3}},
+ ]},
+ {id:9, name:"Levi's 501 Original Jeans", cat:"Fashion", emoji:"👖", offers:[
+   {store:"Levi's.com", price:69.50, ship:0, coupons:[{type:"pct", val:30, label:"Sitewide sale", code:"SUMMER30", stack:false},{type:"pct", val:20, label:"Email signup", code:"WELCOME20", stack:false}], cashback:{src:"Cashback portal", pct:8}},
+   {store:"Amazon", price:59.99, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
+   {store:"Macy's", price:69.50, ship:0, coupons:[{type:"pct", val:25, label:"Friends & Family", code:"FRIEND", stack:false}], cashback:{src:"Cashback portal", pct:5}},
+   {store:"Nordstrom Rack", price:39.97, ship:5.95, coupons:[], cashback:{src:"Cashback portal", pct:3}},
+ ]},
+ {id:10, name:"Nike Air Force 1 '07", cat:"Fashion", emoji:"👟", offers:[
+   {store:"Nike.com", price:115.00, ship:0, coupons:[{type:"pct", val:20, label:"Member promo", code:"MEMBER20", stack:false}], cashback:{src:"Cashback portal", pct:6}},
+   {store:"Foot Locker", price:115.00, ship:0, coupons:[{type:"fixed", val:15, label:"FLX reward", stack:true}], cashback:{src:"Cashback portal", pct:4}},
+   {store:"Amazon", price:108.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
+   {store:"Finish Line", price:110.00, ship:7.00, coupons:[{type:"pct", val:15, label:"Sale code", code:"KICKS15", stack:false}], cashback:{src:"Cashback portal", pct:5}},
+ ]},
+ {id:11, name:"Patagonia Better Sweater Fleece", cat:"Fashion", emoji:"🧥", offers:[
+   {store:"Patagonia", price:159.00, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:3}},
+   {store:"REI", price:159.00, ship:0, coupons:[{type:"pct", val:20, label:"Member coupon", code:"MEMBER20", stack:false}], cashback:{src:"Member dividend", pct:10}},
+   {store:"Backcountry", price:119.25, ship:0, coupons:[{type:"pct", val:10, label:"App code", code:"APP10", stack:false}], cashback:{src:"Cashback portal", pct:6}},
+ ]},
+ {id:12, name:"Ray-Ban Wayfarer Classic", cat:"Fashion", emoji:"🕶️", offers:[
+   {store:"Ray-Ban.com", price:163.00, ship:0, coupons:[{type:"pct", val:20, label:"Seasonal sale", code:"SUN20", stack:false}], cashback:{src:"Cashback portal", pct:7}},
+   {store:"Amazon", price:139.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
+   {store:"Sunglass Hut", price:163.00, ship:0, coupons:[{type:"fixed", val:30, label:"New customer", code:"NEW30", stack:false}], cashback:{src:"Cashback portal", pct:5}},
+ ]},
+];
+
+/* ---------- deal engine ----------
+   Rules: all stackable coupons apply together; at most ONE non-stackable
+   coupon may be used (alone with stackables? No — non-stackable = exclusive).
+   We evaluate: (a) stackable set, (b) each non-stackable alone, pick cheapest.
+   % coupons apply to item price; fixed after. Cashback % applies to amount paid. */
+function priceOffer(o){
+  const stackable = o.coupons.filter(c=>c.stack);
+  const exclusive = o.coupons.filter(c=>!c.stack);
+  const combos = [stackable, ...exclusive.map(c=>[c])];
+  if(combos.length===0) combos.push([]);
+  let best=null;
+  for(const set of combos){
+    let sub = o.price;
+    const applied=[];
+    for(const c of set.filter(c=>c.type==='pct')){
+      const d = sub * c.val/100; sub -= d; applied.push({c, amt:d});
+    }
+    for(const c of set.filter(c=>c.type==='fixed')){
+      const d = Math.min(c.val, sub); sub -= d; applied.push({c, amt:d});
+    }
+    const paid = sub + o.ship;
+    const cb = paid * (o.cashback.pct||0)/100;
+    const eff = paid - cb;
+    if(!best || eff < best.eff) best = {eff, paid, cb, applied, sub};
+  }
+  return best;
+}
+function analyze(p){
+  const rows = p.offers.map(o=>({o, r:priceOffer(o)})).sort((a,b)=>a.r.eff-b.r.eff);
+  const worst = Math.max(...rows.map(x=>x.o.price + x.o.ship));
+  return {rows, worst};
+}
+
+/* ---------- UI ---------- */
+const cats = ["All","Electronics","Groceries","Fashion"];
+let activeCat = "All", query = "";
+const $ = id => document.getElementById(id);
+
+function renderChips(){
+  $('chips').innerHTML = cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){ activeCat=c; renderChips(); renderGrid(); }
+
+function renderGrid(){
+  const list = CATALOG.filter(p =>
+    (activeCat==="All"||p.cat===activeCat) &&
+    p.name.toLowerCase().includes(query.toLowerCase()));
+  $('empty').style.display = list.length? 'none':'block';
+  $('grid').innerHTML = list.map(p=>{
+    const a = analyze(p);
+    const best = a.rows[0];
+    const save = a.worst - best.r.eff;
+    return `<div class="pcard" onclick="openDetail(${p.id})">
+      <div class="emoji">${p.emoji}</div>
+      <div class="cat">${p.cat}</div>
+      <h3>${p.name}</h3>
+      <div class="range">from <span class="best">${fmt(best.r.eff)}</span> at ${best.o.store} · ${p.offers.length} stores</div>
+      ${save>0.01?`<span class="save-badge">save up to ${fmt(save)}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openDetail(id){
+  const p = CATALOG.find(x=>x.id===id);
+  const a = analyze(p);
+  const best = a.rows[0];
+  const totalSave = a.worst - best.r.eff;
+  $('home').style.display='none';
+  const d = $('detail'); d.style.display='block';
+  d.innerHTML = `
+    <button class="back" onclick="goHome()">← Back to results</button>
+    <div class="dhead"><div class="emoji">${p.emoji}</div>
+      <div><h2>${p.name}</h2><div class="cat">${p.cat} · comparing ${p.offers.length} stores</div></div></div>
+    ${totalSave>0.01?`<div class="totalsave">💰 Best deal saves you ${fmt(totalSave)} vs. the most expensive option</div>`:''}
+    ${a.rows.map((x,i)=>offerCard(x.o,x.r,i===0)).join('')}
+    <p class="note">Effective price = price + shipping − coupons − estimated cashback. Non-stackable codes are applied exclusively; stackable offers combine.</p>`;
+  window.scrollTo(0,0);
+}
+function offerCard(o,r,isBest){
+  const lines = [];
+  lines.push(`<div class="line"><span class="lbl">List price</span><span>${fmt(o.price)}</span></div>`);
+  if(o.ship>0) lines.push(`<div class="line"><span class="lbl">Shipping</span><span>+${fmt(o.ship)}</span></div>`);
+  for(const a of r.applied){
+    lines.push(`<div class="line"><span class="lbl">${a.c.label}${a.c.code?`<span class="codepill">${a.c.code}</span>`:''}</span><span class="neg">−${fmt(a.amt)}</span></div>`);
+  }
+  if(r.cb>0.004) lines.push(`<div class="line"><span class="lbl">${o.cashback.src} (${o.cashback.pct}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`);
+  const gross = o.price + o.ship;
+  return `<div class="offer ${isBest?'best':''}">
+    ${isBest?'<div class="bestflag">BEST DEAL</div>':''}
+    <div class="orow">
+      <div><div class="store">${o.store}</div><div class="ship">${o.ship>0?fmt(o.ship)+' shipping':'Free shipping'}</div></div>
+      <div class="prices">
+        <div class="final">${fmt(r.eff)}</div>
+        ${gross-r.eff>0.01?`<div class="was">${fmt(gross)}</div><div class="savings">you save ${fmt(gross-r.eff)}</div>`:''}
+      </div>
+    </div>
+    <div class="stack">${lines.join('')}</div>
+  </div>`;
+}
+function goHome(){ $('detail').style.display='none'; $('home').style.display='block'; }
+
+$('search').addEventListener('input', e=>{ query=e.target.value; renderGrid(); });
+renderChips(); renderGrid();
+</script>
+</body>
+</html>
