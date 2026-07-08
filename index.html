@@ -4,370 +4,501 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DontPayFull — Never overpay again</title>
+<meta name="description" content="Compare prices across every store, stack offers and cashback, pay the lowest price.">
 <style>
   :root{
-    --bg:#f6f7f9; --card:#ffffff; --ink:#1a2233; --muted:#6b7486;
-    --brand:#0e7a4d; --brand-lt:#e6f4ee; --accent:#f59e0b;
-    --line:#e5e8ee; --danger:#c2410c; --radius:14px;
+    --bg:#0a0f1c; --bg2:#0e1526; --card:#131c31; --card2:#182338;
+    --ink:#eef2f9; --muted:#8b96ab; --line:#22304d;
+    --brand:#10b981; --brand2:#06b6d4; --accent:#f59e0b; --danger:#f87171;
+    --grad:linear-gradient(92deg,#10b981,#06b6d4);
+    --shadow:0 10px 34px rgba(0,0,0,.45);
+    --radius:16px;
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fa; --bg2:#eef1f7; --card:#ffffff; --card2:#f7f9fc;
+    --ink:#131c2e; --muted:#5f6b82; --line:#e3e8f1;
+    --shadow:0 10px 30px rgba(30,48,90,.10);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
-  .logo{font-size:20px;font-weight:800;color:var(--brand)}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .3s}
+  body::before{content:"";position:fixed;inset:0;background:
+    radial-gradient(600px 300px at 15% -5%, rgba(16,185,129,.14), transparent 60%),
+    radial-gradient(700px 350px at 90% -10%, rgba(6,182,212,.12), transparent 60%);
+    pointer-events:none;z-index:0}
+  header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;
+    padding:14px clamp(16px,4vw,36px);backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 72%, transparent);border-bottom:1px solid var(--line)}
+  .logo{font-size:21px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+  .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .logo span{color:var(--accent)}
-  .tag{font-size:12px;color:var(--muted)}
-  main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
-  .hero{text-align:center;margin-bottom:22px}
-  .hero h1{font-size:26px;margin-bottom:6px}
-  .hero p{color:var(--muted);font-size:14px}
-  .searchwrap{display:flex;gap:8px;max-width:640px;margin:18px auto 10px}
-  #search{flex:1;padding:13px 16px;font-size:15px;border:2px solid var(--line);border-radius:var(--radius);outline:none;background:var(--card)}
-  #search:focus{border-color:var(--brand)}
-  #gobtn{padding:13px 20px;border:none;border-radius:var(--radius);background:var(--brand);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-  #gobtn:disabled{opacity:.6;cursor:default}
-  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-  .chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;color:var(--muted)}
-  .chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .sechead{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-  .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;transition:box-shadow .15s,transform .15s}
-  .pcard:hover{box-shadow:0 6px 20px rgba(20,40,80,.10);transform:translateY(-2px)}
-  .pcard .emoji{font-size:34px}
-  .pcard img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#fff}
-  .pcard h3{font-size:15px;margin:8px 0 4px;line-height:1.35}
-  .pcard .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  .pcard .range{margin-top:8px;font-size:13px;color:var(--muted)}
-  .pcard .best{color:var(--brand);font-weight:700;font-size:17px}
-  .save-badge{display:inline-block;background:var(--brand-lt);color:var(--brand);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:6px}
-  .back{background:none;border:none;color:var(--brand);font-size:14px;cursor:pointer;margin-bottom:14px;font-weight:600}
-  .dhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-  .dhead .emoji{font-size:46px}
-  .dhead img{width:72px;height:72px;object-fit:contain;border-radius:10px;background:#fff}
-  .dhead h2{font-size:21px}
-  .dhead .cat{font-size:12px;color:var(--muted)}
-  .offer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;position:relative}
-  .offer.best{border:2px solid var(--brand);box-shadow:0 4px 18px rgba(14,122,77,.12)}
-  .bestflag{position:absolute;top:-11px;left:16px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
-  .orow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .store{font-weight:700;font-size:16px}
-  .store a{color:inherit;text-decoration:none}
-  .store a:hover{color:var(--brand)}
-  .ship{font-size:12px;color:var(--muted);margin-top:2px}
-  .prices{text-align:right}
-  .final{font-size:22px;font-weight:800;color:var(--brand)}
-  .was{font-size:13px;color:var(--muted);text-decoration:line-through}
-  .savings{font-size:12px;color:var(--brand);font-weight:600}
-  .stack{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px}
-  .stack .line{display:flex;justify-content:space-between;padding:2px 0;color:var(--ink)}
-  .stack .line .lbl{color:var(--muted)}
-  .stack .line .neg{color:var(--brand);font-weight:600}
-  .codepill{display:inline-block;background:#fff7e8;border:1px dashed var(--accent);color:#92600a;font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px}
-  .totalsave{background:var(--brand-lt);border-radius:10px;padding:10px 14px;margin:4px 0 18px;font-size:14px;color:var(--brand);font-weight:600}
-  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.5}
-  .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
-  .spinner{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
-  .err{background:#fdf0e7;color:var(--danger);border-radius:10px;padding:10px 14px;font-size:13px;margin:10px 0}
+  .spacer{flex:1}
+  .hbtn{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .18s}
+  .hbtn:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .badge{background:var(--grad);color:#04211a;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+  main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:34px clamp(16px,4vw,36px) 90px}
+  /* hero */
+  .hero{text-align:center;margin:14px 0 26px}
+  .hero h1{font-size:clamp(28px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.12}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:15.5px;margin-top:10px}
+  /* search */
+  .searchwrap{position:relative;max-width:660px;margin:26px auto 14px}
+  .searchbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);
+    border-radius:18px;padding:6px 8px 6px 18px;box-shadow:var(--shadow);transition:border .2s}
+  .searchbox:focus-within{border-color:var(--brand)}
+  .searchbox svg{flex:none;opacity:.55}
+  #q{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:16.5px;padding:12px 0}
+  #q::placeholder{color:var(--muted)}
+  #go{border:none;border-radius:13px;background:var(--grad);color:#04211a;font-size:15px;font-weight:800;
+    padding:12px 24px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  #go:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,185,129,.35)}
+  #go:disabled{opacity:.6;transform:none;box-shadow:none}
+  .trend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 8px;max-width:720px}
+  .tchip{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+    color:var(--muted);font-size:13px;cursor:pointer;transition:all .15s}
+  .tchip:hover{color:var(--ink);border-color:var(--brand)}
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 16px}
+  .toolbar .title{font-size:15px;font-weight:700}
+  .toolbar .count{color:var(--muted);font-size:13px}
+  .toolbar .spacer{flex:1}
+  select.ctl,button.ctl{background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:11px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;outline:none}
+  button.ctl.on{border-color:var(--brand);color:var(--brand)}
+  /* grid + cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+  .card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s,border .18s}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+  .imgwrap{position:relative;height:170px;background:#fff;display:flex;align-items:center;justify-content:center}
+  .imgwrap img{max-width:82%;max-height:82%;object-fit:contain}
+  .imgwrap .ph{font-size:44px}
+  .tagbadge{position:absolute;top:10px;left:10px;background:var(--accent);color:#3a2703;font-size:11px;font-weight:800;
+    padding:3px 9px;border-radius:999px}
+  .condbadge{position:absolute;bottom:10px;left:10px;background:rgba(15,23,42,.82);color:#fbbf24;font-size:10.5px;
+    font-weight:700;padding:3px 8px;border-radius:999px;text-transform:capitalize}
+  .heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(15,23,42,.55);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .heart:hover{transform:scale(1.12)}
+  .heart.on{color:#fb7185;background:rgba(15,23,42,.8)}
+  .cbody{display:flex;flex-direction:column;gap:6px;padding:14px 15px 16px;flex:1}
+  .storeline{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.05em}
+  .card h3{font-size:14.5px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+  .stars{color:#fbbf24;font-size:12.5px;letter-spacing:1px}
+  .stars span{color:var(--muted);font-size:12px;letter-spacing:0;margin-left:5px}
+  .priceline{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:6px}
+  .eff{font-size:21px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .strike{color:var(--muted);font-size:13px;text-decoration:line-through}
+  .cbnote{font-size:11.5px;color:var(--brand)}
+  .deliv{font-size:11.5px;color:var(--muted)}
+  /* skeleton */
+  @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+  .sk{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--card)}
+  .sk .b{height:170px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:800px 100%;animation:shimmer 1.2s infinite}
+  .sk .l{height:13px;margin:13px 15px;border-radius:6px;background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%);background-size:800px 100%;animation:shimmer 1.2s infinite}
+  .sk .l.s{width:55%}
+  /* sections */
+  .sechead{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.09em;margin:36px 0 14px}
+  .sechead::after{content:"";flex:1;height:1px;background:var(--line)}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--muted);margin:14px 0}
+  .msg.error{border-color:color-mix(in srgb,var(--danger) 40%,var(--line));color:var(--danger)}
+  /* overlay drawer */
+  .overlay{position:fixed;inset:0;z-index:90;background:rgba(4,8,18,.62);backdrop-filter:blur(4px);
+    display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:5vh 16px 40px;
+    opacity:0;pointer-events:none;transition:opacity .22s}
+  .overlay.open{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:760px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:26px clamp(16px,3.5vw,32px) 30px;transform:translateY(18px);transition:transform .25s}
+  .overlay.open .sheet{transform:none}
+  .sheet .top{display:flex;gap:16px;align-items:flex-start}
+  .sheet .top img{width:86px;height:86px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
+  .sheet h2{font-size:19px;line-height:1.35;font-weight:700}
+  .sheet .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .xbtn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);font-size:16px;cursor:pointer}
+  .xbtn:hover{color:var(--ink)}
+  .bestbanner{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--brand) 14%,transparent);
+    border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);color:var(--brand);
+    border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;margin:18px 0 14px}
+  .seller{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:border .15s}
+  .seller.best{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+  .seller .sname{font-weight:700;font-size:15px}
+  .seller .sdetail{font-size:12px;color:var(--muted);margin-top:3px}
+  .seller .sright{margin-left:auto;text-align:right}
+  .seller .seff{font-size:18px;font-weight:800;color:var(--brand)}
+  .seller .stot{font-size:12px;color:var(--muted)}
+  .buy{display:inline-block;margin-left:14px;background:var(--grad);color:#04211a;font-weight:800;font-size:13px;
+    border-radius:10px;padding:9px 16px;text-decoration:none;transition:transform .13s}
+  .buy:hover{transform:translateY(-1px)}
+  .finequote{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .sharebtn{margin-top:4px}
+  /* curated stack detail rows */
+  .stackrow{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--muted)}
+  .stackrow b{color:var(--ink);font-weight:600}
+  .stackrow .neg{color:var(--brand);font-weight:700}
+  .code{background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed var(--accent);color:var(--accent);
+    font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px}
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;
+    text-align:center;padding:22px;line-height:1.6}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);z-index:99;
+    background:var(--card);border:1px solid var(--brand);color:var(--ink);font-size:13.5px;font-weight:600;
+    padding:11px 20px;border-radius:12px;box-shadow:var(--shadow);transition:transform .25s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media(max-width:560px){ .imgwrap{height:140px} .hero p{font-size:14px} }
 </style>
 </head>
-<body>
+<body data-theme="dark">
 <header>
-  <div class="logo">DontPay<span>Full</span></div>
-  <div class="tag">compare · stack offers · pay the lowest price</div>
+  <div class="logo" onclick="goHome()"><b>DontPay</b><span>Full</span></div>
+  <div class="spacer"></div>
+  <button class="hbtn" id="watchbtn" onclick="showWatchlist()">♡ Watchlist <span class="badge" id="wcount">0</span></button>
+  <button class="hbtn" id="themebtn" onclick="toggleTheme()">◐</button>
 </header>
+
 <main>
-  <div id="home">
-    <div class="hero">
-      <h1>One search. Every store. Best final price.</h1>
-      <p>We compare prices across retailers, then stack coupons, promos and cashback to find what you'd <b>actually</b> pay.</p>
+  <section class="hero" id="hero">
+    <h1>One search. Every store.<br><em>The lowest real price.</em></h1>
+    <p>Live prices across US retailers — ranked by what you'd <b>actually pay</b> after offers &amp; cashback.</p>
+  </section>
+
+  <div class="searchwrap">
+    <div class="searchbox">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+      <input id="q" type="search" placeholder="Search any product — earbuds, sneakers, coffee…" autocomplete="off">
+      <button id="go" onclick="doSearch()">Search</button>
     </div>
-    <div class="searchwrap">
-      <input id="search" type="search" placeholder="Search any product… e.g. 'wireless earbuds'">
-      <button id="gobtn" onclick="liveSearch()">Search</button>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div id="livewrap"></div>
-    <div class="sechead" id="demohead">Curated deals</div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" style="display:none">No matches — try another search.</div>
-    <p class="note" id="footnote"></p>
   </div>
-  <div id="detail" style="display:none"></div>
+  <div class="trend" id="trend"></div>
+
+  <div id="results"></div>
+
+  <div id="curated">
+    <div class="sechead">Curated coupon stacks</div>
+    <div class="grid" id="curgrid"></div>
+  </div>
 </main>
 
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<footer>
+  Live prices via Google Shopping · Cashback estimates are typical portal/card rates — verify at checkout.<br>
+  Curated stacks are demo data illustrating coupon stacking. DontPayFull v2.
+</footer>
+
 <script>
-/* ===== CONFIG: paste your Cloudflare Worker URL here (no trailing slash) ===== */
+/* ===== CONFIG ===== */
 const WORKER_URL = "https://gentle-term-9b43.sirikrishnachowdary2002.workers.dev";
-/* ============================================================================ */
+/* ================== */
 
-const fmt = n => '$' + n.toFixed(2);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + (n>=100 ? n.toFixed(0) : n.toFixed(2));
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* Estimated cashback available per store (portal/card offers), % back */
 const CB_RATES = {"amazon":1,"amazon.com":1,"walmart":2,"best buy":1.5,"target":1,"ebay":1,"costco":2,
-  "macy's":5,"kohl's":3,"nordstrom":2,"nordstrom rack":3,"nike":6,"foot locker":4,
-  "home depot":1,"lowe's":2,"wayfair":4,"gamestop":2,"b&h photo":1.5,"adorama":2,"rei":5,
-  "levi's":8,"dick's sporting goods":3,"office depot":4,"staples":2,"sam's club":2};
-function cbRate(store){ return CB_RATES[String(store).toLowerCase().trim()] ?? 1; }
-
-/* ---------- demo catalog (curated deals with coupon stacks) ---------- */
-const CATALOG = [
- {id:1, name:"Apple AirPods Pro (2nd gen, USB-C)", cat:"Electronics", emoji:"🎧", offers:[
-   {store:"Amazon", price:199.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:189.00, ship:0, coupons:[{type:"fixed", val:10, label:"App-only promo", code:"SAVE10", stack:true}], cashback:{src:"Cashback portal", pct:2}},
-   {store:"Best Buy", price:199.99, ship:0, coupons:[{type:"pct", val:5, label:"Member coupon", code:"MYBBY5", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
-   {store:"Target", price:194.99, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
- ]},
- {id:2, name:'Samsung 55" 4K Smart TV (CU7000)', cat:"Electronics", emoji:"📺", offers:[
-   {store:"Amazon", price:327.99, ship:0, coupons:[{type:"fixed", val:20, label:"On-page coupon", stack:true}], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:317.00, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:2}},
-   {store:"Best Buy", price:349.99, ship:0, coupons:[{type:"fixed", val:30, label:"Open-box promo", code:"OPENBOX30", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
-   {store:"Costco", price:329.99, ship:0, coupons:[{type:"fixed", val:25, label:"Member savings", stack:true}], cashback:{src:"Executive 2%", pct:2}},
- ]},
- {id:3, name:"Anker 20K Power Bank (USB-C)", cat:"Electronics", emoji:"🔋", offers:[
-   {store:"Amazon", price:49.99, ship:0, coupons:[{type:"pct", val:15, label:"Clip coupon", stack:true},{type:"pct", val:5, label:"Subscribe promo", code:"ANKER5", stack:true}], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:52.99, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:2}},
-   {store:"Target", price:54.99, ship:0, coupons:[{type:"pct", val:10, label:"Circle offer", stack:true}], cashback:{src:"Circle offer", pct:1}},
- ]},
- {id:4, name:"Nintendo Switch OLED", cat:"Electronics", emoji:"🎮", offers:[
-   {store:"Amazon", price:349.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:339.00, ship:0, coupons:[{type:"fixed", val:15, label:"Rollback promo", stack:true}], cashback:{src:"Cashback portal", pct:2}},
-   {store:"Best Buy", price:349.99, ship:0, coupons:[{type:"fixed", val:25, label:"Member deal", code:"SWITCH25", stack:false}], cashback:{src:"Cashback portal", pct:1.5}},
-   {store:"GameStop", price:344.99, ship:4.99, coupons:[{type:"pct", val:5, label:"Pro member", stack:true}], cashback:{src:"Pro points", pct:2}},
- ]},
- {id:5, name:"Whole Milk, 1 Gallon", cat:"Groceries", emoji:"🥛", offers:[
-   {store:"Walmart", price:3.18, ship:0, coupons:[], cashback:{src:"Receipt app", pct:5}},
-   {store:"Kroger", price:3.49, ship:0, coupons:[{type:"fixed", val:0.50, label:"Digital coupon", stack:true}], cashback:{src:"Receipt app", pct:5}},
-   {store:"Target", price:3.59, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
-   {store:"Costco", price:2.99, ship:0, coupons:[], cashback:{src:"Executive 2%", pct:2}},
- ]},
- {id:6, name:"Eggs, Large Grade A (12 ct)", cat:"Groceries", emoji:"🥚", offers:[
-   {store:"Walmart", price:2.92, ship:0, coupons:[], cashback:{src:"Receipt app", pct:5}},
-   {store:"Kroger", price:3.29, ship:0, coupons:[{type:"fixed", val:0.35, label:"Digital coupon", stack:true},{type:"fixed", val:0.25, label:"Cashback app offer", stack:true}], cashback:{src:"Receipt app", pct:3}},
-   {store:"Aldi", price:2.65, ship:0, coupons:[], cashback:{src:"—", pct:0}},
-   {store:"Target", price:3.19, ship:0, coupons:[{type:"pct", val:5, label:"RedCard 5% off", stack:true}], cashback:{src:"Circle offer", pct:1}},
- ]},
- {id:7, name:"Tide Pods (81 ct)", cat:"Groceries", emoji:"🧺", offers:[
-   {store:"Amazon", price:26.24, ship:0, coupons:[{type:"fixed", val:3, label:"Clip coupon", stack:true},{type:"pct", val:5, label:"Subscribe & Save", stack:true}], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:25.97, ship:0, coupons:[{type:"fixed", val:2, label:"Manufacturer coupon", stack:true}], cashback:{src:"Receipt app", pct:4}},
-   {store:"Kroger", price:27.99, ship:0, coupons:[{type:"fixed", val:3, label:"Digital coupon", stack:true},{type:"fixed", val:2, label:"Cashback app offer", stack:true}], cashback:{src:"Receipt app", pct:3}},
-   {store:"Costco", price:28.99, ship:0, coupons:[{type:"fixed", val:5.5, label:"Member savings", stack:true}], cashback:{src:"Executive 2%", pct:2}},
- ]},
- {id:8, name:"Ground Coffee, 30oz (House Blend)", cat:"Groceries", emoji:"☕", offers:[
-   {store:"Amazon", price:17.99, ship:0, coupons:[{type:"pct", val:20, label:"Clip coupon", stack:true}], cashback:{src:"Card offer", pct:1}},
-   {store:"Walmart", price:16.48, ship:0, coupons:[], cashback:{src:"Receipt app", pct:4}},
-   {store:"Kroger", price:18.99, ship:0, coupons:[{type:"fixed", val:2, label:"Digital coupon", stack:true}], cashback:{src:"Receipt app", pct:3}},
- ]},
- {id:9, name:"Levi's 501 Original Jeans", cat:"Fashion", emoji:"👖", offers:[
-   {store:"Levi's.com", price:69.50, ship:0, coupons:[{type:"pct", val:30, label:"Sitewide sale", code:"SUMMER30", stack:false},{type:"pct", val:20, label:"Email signup", code:"WELCOME20", stack:false}], cashback:{src:"Cashback portal", pct:8}},
-   {store:"Amazon", price:59.99, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
-   {store:"Macy's", price:69.50, ship:0, coupons:[{type:"pct", val:25, label:"Friends & Family", code:"FRIEND", stack:false}], cashback:{src:"Cashback portal", pct:5}},
-   {store:"Nordstrom Rack", price:39.97, ship:5.95, coupons:[], cashback:{src:"Cashback portal", pct:3}},
- ]},
- {id:10, name:"Nike Air Force 1 '07", cat:"Fashion", emoji:"👟", offers:[
-   {store:"Nike.com", price:115.00, ship:0, coupons:[{type:"pct", val:20, label:"Member promo", code:"MEMBER20", stack:false}], cashback:{src:"Cashback portal", pct:6}},
-   {store:"Foot Locker", price:115.00, ship:0, coupons:[{type:"fixed", val:15, label:"FLX reward", stack:true}], cashback:{src:"Cashback portal", pct:4}},
-   {store:"Amazon", price:108.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
-   {store:"Finish Line", price:110.00, ship:7.00, coupons:[{type:"pct", val:15, label:"Sale code", code:"KICKS15", stack:false}], cashback:{src:"Cashback portal", pct:5}},
- ]},
- {id:11, name:"Patagonia Better Sweater Fleece", cat:"Fashion", emoji:"🧥", offers:[
-   {store:"Patagonia", price:159.00, ship:0, coupons:[], cashback:{src:"Cashback portal", pct:3}},
-   {store:"REI", price:159.00, ship:0, coupons:[{type:"pct", val:20, label:"Member coupon", code:"MEMBER20", stack:false}], cashback:{src:"Member dividend", pct:10}},
-   {store:"Backcountry", price:119.25, ship:0, coupons:[{type:"pct", val:10, label:"App code", code:"APP10", stack:false}], cashback:{src:"Cashback portal", pct:6}},
- ]},
- {id:12, name:"Ray-Ban Wayfarer Classic", cat:"Fashion", emoji:"🕶️", offers:[
-   {store:"Ray-Ban.com", price:163.00, ship:0, coupons:[{type:"pct", val:20, label:"Seasonal sale", code:"SUN20", stack:false}], cashback:{src:"Cashback portal", pct:7}},
-   {store:"Amazon", price:139.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
-   {store:"Sunglass Hut", price:163.00, ship:0, coupons:[{type:"fixed", val:30, label:"New customer", code:"NEW30", stack:false}], cashback:{src:"Cashback portal", pct:5}},
- ]},
-];
-
-/* ---------- deal engine ---------- */
-function priceOffer(o){
-  const stackable = o.coupons.filter(c=>c.stack);
-  const exclusive = o.coupons.filter(c=>!c.stack);
-  const combos = [stackable, ...exclusive.map(c=>[c])];
-  if(combos.length===0) combos.push([]);
-  let best=null;
-  for(const set of combos){
-    let sub = o.price;
-    const applied=[];
-    for(const c of set.filter(c=>c.type==='pct')){
-      const d = sub * c.val/100; sub -= d; applied.push({c, amt:d});
-    }
-    for(const c of set.filter(c=>c.type==='fixed')){
-      const d = Math.min(c.val, sub); sub -= d; applied.push({c, amt:d});
-    }
-    const paid = sub + o.ship;
-    const cb = paid * (o.cashback.pct||0)/100;
-    const eff = paid - cb;
-    if(!best || eff < best.eff) best = {eff, paid, cb, applied, sub};
-  }
-  return best;
+  "macy's":5,"kohl's":3,"nordstrom":2,"nordstrom rack":3,"nike":6,"foot locker":4,"home depot":1,
+  "lowe's":2,"wayfair":4,"gamestop":2,"b&h photo":1.5,"adorama":2,"rei":5,"levi's":8,
+  "dick's sporting goods":3,"office depot":4,"staples":2,"sam's club":2,"walgreens":4,"cvs":3};
+function cbRate(store){
+  const s = String(store||'').toLowerCase().trim();
+  if(CB_RATES[s]!=null) return CB_RATES[s];
+  for(const k in CB_RATES) if(s.startsWith(k)||s.includes(k)) return CB_RATES[k];
+  return 1;
 }
-function analyze(p){
-  const rows = p.offers.map(o=>({o, r:priceOffer(o)})).sort((a,b)=>a.r.eff-b.r.eff);
-  const worst = Math.max(...rows.map(x=>x.o.price + x.o.ship));
-  return {rows, worst};
-}
+const effOf = x => x.price * (1 - cbRate(x.store)/100);
 
-/* ---------- live search (via Cloudflare Worker proxy) ---------- */
-let liveResults = [];
-async function liveSearch(){
-  const q = $('search').value.trim();
-  if(!q) return;
-  if(!WORKER_URL){
-    $('livewrap').innerHTML = '<div class="err">Live search isn\'t configured yet — paste your Cloudflare Worker URL into WORKER_URL at the top of this file. Showing curated matches below.</div>';
-    return;
-  }
-  $('gobtn').disabled = true;
-  $('livewrap').innerHTML = '<div class="spinner">Searching stores…</div>';
+/* ---------- state ---------- */
+let state = { items:[], q:'', sort:'best', hideUsed:false, loading:false };
+let watch = JSON.parse(localStorage.getItem('dpf_watch')||'[]');
+const TRENDING = ["airpods pro","nintendo switch 2","levi's 501","air fryer","protein powder","running shoes","stanley tumbler","4k tv"];
+
+/* ---------- boot ---------- */
+const savedTheme = localStorage.getItem('dpf_theme');
+if(savedTheme) document.body.dataset.theme = savedTheme;
+$('trend').innerHTML = TRENDING.map(t=>`<button class="tchip" onclick="quick('${t}')">${t}</button>`).join('');
+renderCurated(); updateWatchCount();
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+window.addEventListener('hashchange', loadFromHash);
+loadFromHash();
+
+function loadFromHash(){
+  const m = location.hash.match(/^#q=(.+)$/);
+  if(m){ const q = decodeURIComponent(m[1]); if(q!==state.q){ $('q').value=q; doSearch(true); } }
+}
+function quick(t){ $('q').value = t; doSearch(); }
+function toggleTheme(){
+  const t = document.body.dataset.theme==='dark' ? 'light':'dark';
+  document.body.dataset.theme = t; localStorage.setItem('dpf_theme', t);
+}
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function goHome(){ location.hash=''; state.items=[]; state.q=''; $('q').value=''; $('results').innerHTML=''; $('curated').style.display=''; $('hero').style.display=''; }
+
+/* ---------- search ---------- */
+async function doSearch(fromHash){
+  const q = $('q').value.trim();
+  if(!q || state.loading) return;
+  if(!fromHash) location.hash = 'q=' + encodeURIComponent(q);
+  state.q=q; state.loading=true; $('go').disabled=true;
+  $('hero').style.display='none'; $('curated').style.display='none';
+  $('results').innerHTML = toolbarHTML(true) + `<div class="grid">${'<div class="sk"><div class="b"></div><div class="l"></div><div class="l s"></div></div>'.repeat(8)}</div>`;
+  const t0 = performance.now();
   try{
     const res = await fetch(WORKER_URL + '/search?q=' + encodeURIComponent(q));
     const data = await res.json();
     if(data.error) throw new Error(data.error);
-    const items = (data.shopping_results||[]).filter(x=>x.extracted_price>0).slice(0,12);
-    liveResults = items;
-    if(!items.length){
-      $('livewrap').innerHTML = '<div class="err">No live results for that search.</div>';
-    } else {
-      $('livewrap').innerHTML = '<div class="sechead">Live results — sorted by effective price</div><div class="grid">' +
-        items.map((x,i)=>{
-          const cb = cbRate(x.source||'');
-          return {x, i, cb, eff: x.extracted_price*(1-cb/100)};
-        }).sort((a,b)=>a.eff-b.eff).map(({x,i,eff,cb})=>`
-          <div class="pcard" onclick="openLive(${i})">
-            ${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="" loading="lazy">`:'<div class="emoji">🛒</div>'}
-            <div class="cat">${esc(x.source||'store')}</div>
-            <h3>${esc(x.title)}</h3>
-            <div class="range">effective <span class="best">${fmt(eff)}</span> · listed ${fmt(x.extracted_price)}</div>
-            ${cb>0?`<span class="save-badge">~${cb}% cashback available</span>`:''}
-          </div>`).join('') + '</div>';
-    }
+    state.items = data.results||[];
+    state.ms = Math.round(performance.now()-t0);
+    renderResults();
   }catch(e){
-    $('livewrap').innerHTML = '<div class="err">Live search failed ('+esc(e.message)+'). Check that your Worker is deployed and the URL is correct.</div>';
+    $('results').innerHTML = `<div class="msg error">Search failed: ${esc(e.message)}. The worker may need a moment — try again.</div>`;
   }
-  $('gobtn').disabled = false;
+  state.loading=false; $('go').disabled=false;
 }
 
-async function openLive(i){
-  const x = liveResults[i];
+function toolbarHTML(loading){
+  const n = state.items.length;
+  return `<div class="toolbar">
+    <span class="title">${loading?'Searching…':`Results for “${esc(state.q)}”`}</span>
+    <span class="count">${loading?'':(n+' items · '+(state.ms||0)+' ms')}</span>
+    <span class="spacer"></span>
+    <button class="ctl ${state.hideUsed?'on':''}" onclick="state.hideUsed=!state.hideUsed;renderResults()">${state.hideUsed?'✓ ':''}New only</button>
+    <select class="ctl" onchange="state.sort=this.value;renderResults()">
+      <option value="best" ${state.sort==='best'?'selected':''}>Best deal</option>
+      <option value="low" ${state.sort==='low'?'selected':''}>Price: low → high</option>
+      <option value="high" ${state.sort==='high'?'selected':''}>Price: high → low</option>
+      <option value="rating" ${state.sort==='rating'?'selected':''}>Top rated</option>
+    </select>
+    <button class="ctl" onclick="shareSearch()">Share ↗</button>
+  </div>`;
+}
+
+function renderResults(){
+  let items = [...state.items];
+  if(state.hideUsed) items = items.filter(x=>!x.cond);
+  if(state.sort==='best') items.sort((a,b)=>effOf(a)-effOf(b));
+  if(state.sort==='low') items.sort((a,b)=>a.price-b.price);
+  if(state.sort==='high') items.sort((a,b)=>b.price-a.price);
+  if(state.sort==='rating') items.sort((a,b)=>(b.rating||0)-(a.rating||0) || (b.reviews||0)-(a.reviews||0));
+  $('results').innerHTML = toolbarHTML(false) +
+    (items.length ? `<div class="grid">${items.map(cardHTML).join('')}</div>`
+                  : `<div class="msg">No results${state.hideUsed?' (try turning off “New only”)':''}.</div>`);
+}
+
+function starsHTML(r, n){
+  if(!r) return '';
+  const full = Math.round(r);
+  return `<div class="stars">${'★'.repeat(full)}${'☆'.repeat(5-full)}<span>${r} ${n?'('+abbr(n)+')':''}</span></div>`;
+}
+const abbr = n => n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? (n/1e3).toFixed(n>=1e4?0:1)+'k' : n;
+
+function cardHTML(x){
+  const i = state.items.indexOf(x);
+  const cb = cbRate(x.store), eff = effOf(x);
+  const watched = watch.some(w=>w.title===x.title && w.store===x.store);
+  return `<div class="card" onclick="openItem(${i})">
+    <div class="imgwrap">
+      ${x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy">`:'<div class="ph">🛒</div>'}
+      ${x.tag?`<div class="tagbadge">${esc(x.tag)}</div>`:''}
+      ${x.cond?`<div class="condbadge">${esc(x.cond)}</div>`:''}
+      <button class="heart ${watched?'on':''}" onclick="event.stopPropagation();toggleWatch(${i},this)">${watched?'♥':'♡'}</button>
+    </div>
+    <div class="cbody">
+      <div class="storeline">${esc(x.store)}</div>
+      <h3>${esc(x.title)}</h3>
+      ${starsHTML(x.rating,x.reviews)}
+      <div class="priceline">
+        <span class="eff">${fmt(eff)}</span>
+        ${x.oldPrice?`<span class="strike">${fmt(x.oldPrice)}</span>`:(eff<x.price-0.005?`<span class="strike">${fmt(x.price)}</span>`:'')}
+      </div>
+      <div class="cbnote">after ~${cb}% cashback at ${esc(x.store)}</div>
+      ${x.delivery?`<div class="deliv">${esc(x.delivery)}</div>`:''}
+    </div>
+  </div>`;
+}
+
+/* ---------- item sheet: seller comparison ---------- */
+async function openItem(i){
+  const x = state.items[i];
   if(!x) return;
-  $('home').style.display='none';
-  const d = $('detail'); d.style.display='block';
-  d.innerHTML = `<button class="back" onclick="goHome()">← Back to results</button>
-    <div class="dhead">${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="">`:'<div class="emoji">🛒</div>'}
-      <div><h2>${esc(x.title)}</h2><div class="cat">live price comparison</div></div></div>
-    <div class="spinner">Comparing sellers…</div>`;
-  window.scrollTo(0,0);
-  let offers = [];
-  if(x.product_id && WORKER_URL){
+  openSheet(`
+    <div class="top">
+      ${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:''}
+      <div><h2>${esc(x.title)}</h2><div class="sub">Comparing sellers…</div></div>
+      <button class="xbtn" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="grid" style="margin-top:18px">${'<div class="sk"><div class="l"></div><div class="l s"></div></div>'.repeat(3)}</div>`);
+  let sellers = [];
+  if(x.id){
     try{
-      const res = await fetch(WORKER_URL + '/product?id=' + encodeURIComponent(x.product_id));
+      const res = await fetch(WORKER_URL + '/product?id=' + encodeURIComponent(x.id));
       const data = await res.json();
-      const sellers = (data.sellers_results && data.sellers_results.online_sellers) || [];
-      offers = sellers.map(s=>{
-        const price = parseMoney(s.base_price);
-        const ship = parseMoney(s.additional_price && s.additional_price.shipping);
-        if(!(price>0)) return null;
-        return {store:s.name, price, ship, link:s.direct_link||s.link,
-          coupons:[], cashback:{src:"Est. cashback", pct:cbRate(s.name||'')}};
-      }).filter(Boolean);
-    }catch(e){ /* fall back below */ }
+      if(!data.error) sellers = data.sellers||[];
+    }catch(e){}
   }
-  if(!offers.length){
-    offers = [{store:x.source||'Store', price:x.extracted_price, ship:0, link:x.link,
-      coupons:[], cashback:{src:"Est. cashback", pct:cbRate(x.source||'')}}];
+  if(!sellers.length) sellers = [{store:x.store, price:x.price, ship:0, total:x.price, link:x.link}];
+  const rows = sellers.map(s=>{
+    const cb = cbRate(s.store);
+    const paid = (s.total||s.price+ (s.ship||0));
+    return {...s, cb, paid, eff: paid*(1-cb/100)};
+  }).sort((a,b)=>a.eff-b.eff);
+  const best = rows[0], worst = rows[rows.length-1];
+  const save = worst.eff - best.eff;
+  openSheet(`
+    <div class="top">
+      ${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:''}
+      <div>
+        <h2>${esc(x.title)}</h2>
+        <div class="sub">${rows.length} seller${rows.length>1?'s':''} · live pricing ${x.rating?'· ★ '+x.rating:''}</div>
+      </div>
+      <button class="xbtn" onclick="closeSheet()">✕</button>
+    </div>
+    ${save>0.01?`<div class="bestbanner">💰 Buying from ${esc(best.store)} saves you ${fmt(save)} vs. the priciest seller</div>`:'<div style="height:16px"></div>'}
+    ${rows.map((s,idx)=>`
+      <div class="seller ${idx===0?'best':''}">
+        <div>
+          <div class="sname">${esc(s.store)}</div>
+          <div class="sdetail">${fmt(s.price)}${s.ship?` + ${fmt(s.ship)} ship`:' · free ship'}${s.tax?` + ${fmt(s.tax)} tax`:''} · ~${s.cb}% cashback</div>
+        </div>
+        <div class="sright">
+          <div class="seff">${fmt(s.eff)}</div>
+          <div class="stot">effective</div>
+        </div>
+        ${s.link?`<a class="buy" href="${esc(s.link)}" target="_blank" rel="noopener">Buy →</a>`:''}
+      </div>`).join('')}
+    <div class="finequote">Effective price = listed price + shipping − estimated cashback (typical portal/card rates). Tax varies by state. Verified coupon-code auto-testing is on the roadmap.</div>`);
+}
+
+/* ---------- watchlist ---------- */
+function toggleWatch(i, btn){
+  const x = state.items[i];
+  const key = w => w.title===x.title && w.store===x.store;
+  if(watch.some(key)){ watch = watch.filter(w=>!key(w)); btn.classList.remove('on'); btn.textContent='♡'; toast('Removed from watchlist'); }
+  else { watch.push({title:x.title, store:x.store, price:x.price, thumb:x.thumb, id:x.id, q:state.q, at:Date.now()}); btn.classList.add('on'); btn.textContent='♥'; toast('Saved to watchlist'); }
+  localStorage.setItem('dpf_watch', JSON.stringify(watch));
+  updateWatchCount();
+}
+function updateWatchCount(){ $('wcount').textContent = watch.length; }
+function showWatchlist(){
+  if(!watch.length) return openSheet(`
+    <div class="top"><div><h2>Your watchlist is empty</h2><div class="sub">Tap ♡ on any product to track it here.</div></div>
+    <button class="xbtn" onclick="closeSheet()">✕</button></div>`);
+  openSheet(`
+    <div class="top"><div><h2>Watchlist</h2><div class="sub">${watch.length} saved item${watch.length>1?'s':''}</div></div>
+    <button class="xbtn" onclick="closeSheet()">✕</button></div>
+    <div style="height:14px"></div>
+    ${watch.map((w,i)=>`
+      <div class="seller">
+        ${w.thumb?`<img src="${esc(w.thumb)}" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:9px" alt="">`:''}
+        <div>
+          <div class="sname" style="font-size:14px">${esc(w.title)}</div>
+          <div class="sdetail">${esc(w.store)} · saved at ${fmt(w.price)}</div>
+        </div>
+        <div class="sright">
+          <button class="ctl" onclick="closeSheet();quick('${esc(w.q||w.title).replace(/'/g,"\\'")}')">Re-check ↻</button>
+          <button class="ctl" style="margin-left:6px" onclick="removeWatch(${i})">✕</button>
+        </div>
+      </div>`).join('')}`);
+}
+function removeWatch(i){ watch.splice(i,1); localStorage.setItem('dpf_watch', JSON.stringify(watch)); updateWatchCount(); showWatchlist(); }
+
+/* ---------- share ---------- */
+async function shareSearch(){
+  const url = location.origin + location.pathname + '#q=' + encodeURIComponent(state.q);
+  try{ await navigator.clipboard.writeText(url); toast('Link copied — share this search'); }
+  catch(e){ prompt('Copy this link:', url); }
+}
+
+/* ---------- sheet helpers ---------- */
+function openSheet(html){ $('sheet').innerHTML = html; $('overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSheet(){ $('overlay').classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
+
+/* ---------- curated coupon stacks (demo of the stacking engine) ---------- */
+const CURATED = [
+ {name:"Apple AirPods Pro 2", emoji:"🎧", offers:[
+   {store:"Walmart", price:189.00, ship:0, coupons:[{t:"f",v:10,l:"App-only promo",c:"SAVE10",s:1}], cb:2, cbs:"Cashback portal"},
+   {store:"Amazon", price:199.00, ship:0, coupons:[], cb:1, cbs:"Card offer"},
+   {store:"Best Buy", price:199.99, ship:0, coupons:[{t:"p",v:5,l:"Member coupon",c:"MYBBY5",s:0}], cb:1.5, cbs:"Cashback portal"},
+   {store:"Target", price:194.99, ship:0, coupons:[{t:"p",v:5,l:"RedCard 5% off",s:1}], cb:1, cbs:"Circle offer"}]},
+ {name:"Tide Pods (81 ct)", emoji:"🧺", offers:[
+   {store:"Walmart", price:25.97, ship:0, coupons:[{t:"f",v:2,l:"Mfr coupon",s:1}], cb:4, cbs:"Receipt app"},
+   {store:"Amazon", price:26.24, ship:0, coupons:[{t:"f",v:3,l:"Clip coupon",s:1},{t:"p",v:5,l:"Subscribe & Save",s:1}], cb:1, cbs:"Card offer"},
+   {store:"Kroger", price:27.99, ship:0, coupons:[{t:"f",v:3,l:"Digital coupon",s:1},{t:"f",v:2,l:"Cashback app",s:1}], cb:3, cbs:"Receipt app"},
+   {store:"Costco", price:28.99, ship:0, coupons:[{t:"f",v:5.5,l:"Member savings",s:1}], cb:2, cbs:"Executive 2%"}]},
+ {name:"Levi's 501 Original Jeans", emoji:"👖", offers:[
+   {store:"Nordstrom Rack", price:39.97, ship:5.95, coupons:[], cb:3, cbs:"Cashback portal"},
+   {store:"Levi's.com", price:69.50, ship:0, coupons:[{t:"p",v:30,l:"Sitewide sale",c:"SUMMER30",s:0},{t:"p",v:20,l:"Email signup",c:"WELCOME20",s:0}], cb:8, cbs:"Cashback portal"},
+   {store:"Amazon", price:59.99, ship:0, coupons:[], cb:1, cbs:"Card offer"},
+   {store:"Macy's", price:69.50, ship:0, coupons:[{t:"p",v:25,l:"Friends & Family",c:"FRIEND",s:0}], cb:5, cbs:"Cashback portal"}]},
+ {name:"Nike Air Force 1 '07", emoji:"👟", offers:[
+   {store:"Nike.com", price:115.00, ship:0, coupons:[{t:"p",v:20,l:"Member promo",c:"MEMBER20",s:0}], cb:6, cbs:"Cashback portal"},
+   {store:"Amazon", price:108.00, ship:0, coupons:[], cb:1, cbs:"Card offer"},
+   {store:"Foot Locker", price:115.00, ship:0, coupons:[{t:"f",v:15,l:"FLX reward",s:1}], cb:4, cbs:"Cashback portal"}]},
+];
+function priceCurated(o){
+  const stack = o.coupons.filter(c=>c.s), excl = o.coupons.filter(c=>!c.s);
+  const combos = [stack, ...excl.map(c=>[c])]; if(!combos.length) combos.push([]);
+  let best=null;
+  for(const set of combos){
+    let sub=o.price; const applied=[];
+    for(const c of set.filter(c=>c.t==='p')){ const d=sub*c.v/100; sub-=d; applied.push({c,amt:d}); }
+    for(const c of set.filter(c=>c.t==='f')){ const d=Math.min(c.v,sub); sub-=d; applied.push({c,amt:d}); }
+    const paid=sub+o.ship, cb=paid*o.cb/100, eff=paid-cb;
+    if(!best||eff<best.eff) best={eff,paid,cb,applied};
   }
-  const a = analyze({offers});
-  const totalSave = a.worst - a.rows[0].r.eff;
-  d.innerHTML = `<button class="back" onclick="goHome()">← Back to results</button>
-    <div class="dhead">${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="">`:'<div class="emoji">🛒</div>'}
-      <div><h2>${esc(x.title)}</h2><div class="cat">comparing ${offers.length} seller${offers.length>1?'s':''} · live data</div></div></div>
-    ${totalSave>0.01?`<div class="totalsave">💰 Best deal saves you ${fmt(totalSave)} vs. the most expensive seller</div>`:''}
-    ${a.rows.map((r,idx)=>offerCard(r.o,r.r,idx===0)).join('')}
-    <p class="note">Effective price = price + shipping − estimated cashback. Verified coupon codes for live results are the next mod. Prices via Google Shopping and may lag by a few minutes.</p>`;
+  return best;
 }
-
-function parseMoney(s){
-  if(typeof s==='number') return s;
-  if(!s) return 0;
-  return parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
-}
-
-/* ---------- UI ---------- */
-const cats = ["All","Electronics","Groceries","Fashion"];
-let activeCat = "All", query = "";
-const $ = id => document.getElementById(id);
-
-function renderChips(){
-  $('chips').innerHTML = cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join('');
-}
-function setCat(c){ activeCat=c; renderChips(); renderGrid(); }
-
-function renderGrid(){
-  const list = CATALOG.filter(p =>
-    (activeCat==="All"||p.cat===activeCat) &&
-    p.name.toLowerCase().includes(query.toLowerCase()));
-  $('empty').style.display = list.length? 'none':'block';
-  $('grid').innerHTML = list.map(p=>{
-    const a = analyze(p);
-    const best = a.rows[0];
-    const save = a.worst - best.r.eff;
-    return `<div class="pcard" onclick="openDetail(${p.id})">
-      <div class="emoji">${p.emoji}</div>
-      <div class="cat">${p.cat}</div>
-      <h3>${p.name}</h3>
-      <div class="range">from <span class="best">${fmt(best.r.eff)}</span> at ${best.o.store} · ${p.offers.length} stores</div>
-      ${save>0.01?`<span class="save-badge">save up to ${fmt(save)}</span>`:''}
+function renderCurated(){
+  $('curgrid').innerHTML = CURATED.map((p,pi)=>{
+    const rows = p.offers.map(o=>({o,r:priceCurated(o)})).sort((a,b)=>a.r.eff-b.r.eff);
+    const best = rows[0], worst = Math.max(...rows.map(x=>x.o.price+x.o.ship));
+    return `<div class="card" onclick="openCurated(${pi})">
+      <div class="imgwrap" style="background:var(--card2)"><div class="ph">${p.emoji}</div></div>
+      <div class="cbody">
+        <div class="storeline">best at ${esc(best.o.store)}</div>
+        <h3>${esc(p.name)}</h3>
+        <div class="priceline"><span class="eff">${fmt(best.r.eff)}</span><span class="strike">${fmt(worst)}</span></div>
+        <div class="cbnote">coupon stack saves ${fmt(worst-best.r.eff)}</div>
+      </div>
     </div>`;
   }).join('');
 }
-
-function openDetail(id){
-  const p = CATALOG.find(x=>x.id===id);
-  const a = analyze(p);
-  const totalSave = a.worst - a.rows[0].r.eff;
-  $('home').style.display='none';
-  const d = $('detail'); d.style.display='block';
-  d.innerHTML = `
-    <button class="back" onclick="goHome()">← Back to results</button>
-    <div class="dhead"><div class="emoji">${p.emoji}</div>
-      <div><h2>${p.name}</h2><div class="cat">${p.cat} · comparing ${p.offers.length} stores</div></div></div>
-    ${totalSave>0.01?`<div class="totalsave">💰 Best deal saves you ${fmt(totalSave)} vs. the most expensive option</div>`:''}
-    ${a.rows.map((x,i)=>offerCard(x.o,x.r,i===0)).join('')}
-    <p class="note">Effective price = price + shipping − coupons − estimated cashback. Non-stackable codes are applied exclusively; stackable offers combine.</p>`;
-  window.scrollTo(0,0);
-}
-function offerCard(o,r,isBest){
-  const lines = [];
-  lines.push(`<div class="line"><span class="lbl">List price</span><span>${fmt(o.price)}</span></div>`);
-  if(o.ship>0) lines.push(`<div class="line"><span class="lbl">Shipping</span><span>+${fmt(o.ship)}</span></div>`);
-  for(const a of r.applied){
-    lines.push(`<div class="line"><span class="lbl">${a.c.label}${a.c.code?`<span class="codepill">${a.c.code}</span>`:''}</span><span class="neg">−${fmt(a.amt)}</span></div>`);
-  }
-  if(r.cb>0.004) lines.push(`<div class="line"><span class="lbl">${esc(o.cashback.src)} (${o.cashback.pct}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`);
-  const gross = o.price + o.ship;
-  const storeName = o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.store)} ↗</a>` : esc(o.store);
-  return `<div class="offer ${isBest?'best':''}">
-    ${isBest?'<div class="bestflag">BEST DEAL</div>':''}
-    <div class="orow">
-      <div><div class="store">${storeName}</div><div class="ship">${o.ship>0?fmt(o.ship)+' shipping':'Free shipping'}</div></div>
-      <div class="prices">
-        <div class="final">${fmt(r.eff)}</div>
-        ${gross-r.eff>0.01?`<div class="was">${fmt(gross)}</div><div class="savings">you save ${fmt(gross-r.eff)}</div>`:''}
-      </div>
+function openCurated(pi){
+  const p = CURATED[pi];
+  const rows = p.offers.map(o=>({o,r:priceCurated(o)})).sort((a,b)=>a.r.eff-b.r.eff);
+  openSheet(`
+    <div class="top">
+      <div style="font-size:52px;line-height:1">${p.emoji}</div>
+      <div><h2>${esc(p.name)}</h2><div class="sub">demo of the offer-stacking engine · ${rows.length} stores</div></div>
+      <button class="xbtn" onclick="closeSheet()">✕</button>
     </div>
-    <div class="stack">${lines.join('')}</div>
-  </div>`;
+    <div style="height:14px"></div>
+    ${rows.map((x,idx)=>{
+      const {o,r}=x; const gross=o.price+o.ship;
+      return `<div class="seller ${idx===0?'best':''}" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;align-items:center;width:100%">
+          <div><div class="sname">${esc(o.store)}</div><div class="sdetail">${o.ship?fmt(o.ship)+' shipping':'free shipping'}</div></div>
+          <div class="sright"><div class="seff">${fmt(r.eff)}</div>${gross-r.eff>0.01?`<div class="stot"><s>${fmt(gross)}</s> save ${fmt(gross-r.eff)}</div>`:''}</div>
+        </div>
+        <div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:8px">
+          <div class="stackrow"><span>List price</span><b>${fmt(o.price)}</b></div>
+          ${o.ship?`<div class="stackrow"><span>Shipping</span><b>+${fmt(o.ship)}</b></div>`:''}
+          ${r.applied.map(a=>`<div class="stackrow"><span>${esc(a.c.l)}${a.c.c?`<span class="code">${a.c.c}</span>`:''}</span><span class="neg">−${fmt(a.amt)}</span></div>`).join('')}
+          ${r.cb>0.004?`<div class="stackrow"><span>${esc(o.cbs)} (${o.cb}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`:''}
+        </div>
+      </div>`;}).join('')}
+    <div class="finequote">Stackable offers combine; exclusive codes apply alone — the engine picks whichever combination is cheapest.</div>`);
 }
-function goHome(){ $('detail').style.display='none'; $('home').style.display='block'; }
-
-$('search').addEventListener('input', e=>{ query=e.target.value; renderGrid(); });
-$('search').addEventListener('keydown', e=>{ if(e.key==='Enter') liveSearch(); });
-$('footnote').textContent = WORKER_URL
-  ? "Live prices via Google Shopping. Cashback figures are typical portal/card rates — verify at checkout. Coupons on live results: next mod."
-  : "Curated deals use demo data. Live search activates once the Worker URL is configured.";
-renderChips(); renderGrid();
 </script>
 </body>
 </html>
