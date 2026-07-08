@@ -219,15 +219,6 @@ let state = { items:[], q:'', sort:'best', hideUsed:false, loading:false };
 let watch = JSON.parse(localStorage.getItem('dpf_watch')||'[]');
 const TRENDING = ["airpods pro","nintendo switch 2","levi's 501","air fryer","protein powder","running shoes","stanley tumbler","4k tv"];
 
-/* ---------- boot ---------- */
-const savedTheme = localStorage.getItem('dpf_theme');
-if(savedTheme) document.body.dataset.theme = savedTheme;
-$('trend').innerHTML = TRENDING.map(t=>`<button class="tchip" onclick="quick('${t}')">${t}</button>`).join('');
-renderCurated(); updateWatchCount();
-$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
-window.addEventListener('hashchange', loadFromHash);
-loadFromHash();
-
 function loadFromHash(){
   const m = location.hash.match(/^#q=(.+)$/);
   if(m){ const q = decodeURIComponent(m[1]); if(q!==state.q){ $('q').value=q; doSearch(true); } }
@@ -499,6 +490,15 @@ function openCurated(pi){
       </div>`;}).join('')}
     <div class="finequote">Stackable offers combine; exclusive codes apply alone — the engine picks whichever combination is cheapest.</div>`);
 }
+
+/* ---------- boot (must run last, after all declarations) ---------- */
+const savedTheme = localStorage.getItem('dpf_theme');
+if(savedTheme) document.body.dataset.theme = savedTheme;
+$('trend').innerHTML = TRENDING.map(t=>`<button class="tchip" onclick="quick('${t}')">${t}</button>`).join('');
+renderCurated(); updateWatchCount();
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+window.addEventListener('hashchange', loadFromHash);
+loadFromHash();
 </script>
 </body>
 </html>
