@@ -23,22 +23,26 @@
   .searchwrap{display:flex;gap:8px;max-width:640px;margin:18px auto 10px}
   #search{flex:1;padding:13px 16px;font-size:15px;border:2px solid var(--line);border-radius:var(--radius);outline:none;background:var(--card)}
   #search:focus{border-color:var(--brand)}
+  #gobtn{padding:13px 20px;border:none;border-radius:var(--radius);background:var(--brand);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+  #gobtn:disabled{opacity:.6;cursor:default}
   .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
   .chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;color:var(--muted)}
   .chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .sechead{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
   .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;transition:box-shadow .15s,transform .15s}
   .pcard:hover{box-shadow:0 6px 20px rgba(20,40,80,.10);transform:translateY(-2px)}
   .pcard .emoji{font-size:34px}
-  .pcard h3{font-size:15px;margin:8px 0 4px}
+  .pcard img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#fff}
+  .pcard h3{font-size:15px;margin:8px 0 4px;line-height:1.35}
   .pcard .cat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
   .pcard .range{margin-top:8px;font-size:13px;color:var(--muted)}
   .pcard .best{color:var(--brand);font-weight:700;font-size:17px}
   .save-badge{display:inline-block;background:var(--brand-lt);color:var(--brand);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-top:6px}
-  /* detail view */
   .back{background:none;border:none;color:var(--brand);font-size:14px;cursor:pointer;margin-bottom:14px;font-weight:600}
   .dhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
   .dhead .emoji{font-size:46px}
+  .dhead img{width:72px;height:72px;object-fit:contain;border-radius:10px;background:#fff}
   .dhead h2{font-size:21px}
   .dhead .cat{font-size:12px;color:var(--muted)}
   .offer{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;position:relative}
@@ -46,6 +50,8 @@
   .bestflag{position:absolute;top:-11px;left:16px;background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
   .orow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
   .store{font-weight:700;font-size:16px}
+  .store a{color:inherit;text-decoration:none}
+  .store a:hover{color:var(--brand)}
   .ship{font-size:12px;color:var(--muted);margin-top:2px}
   .prices{text-align:right}
   .final{font-size:22px;font-weight:800;color:var(--brand)}
@@ -59,6 +65,8 @@
   .totalsave{background:var(--brand-lt);border-radius:10px;padding:10px 14px;margin:4px 0 18px;font-size:14px;color:var(--brand);font-weight:600}
   .note{font-size:12px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.5}
   .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+  .spinner{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
+  .err{background:#fdf0e7;color:var(--danger);border-radius:10px;padding:10px 14px;font-size:13px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -72,19 +80,36 @@
       <h1>One search. Every store. Best final price.</h1>
       <p>We compare prices across retailers, then stack coupons, promos and cashback to find what you'd <b>actually</b> pay.</p>
     </div>
-    <div class="searchwrap"><input id="search" type="search" placeholder="Search a product… try 'airpods', 'milk', 'jeans'"></div>
+    <div class="searchwrap">
+      <input id="search" type="search" placeholder="Search any product… e.g. 'wireless earbuds'">
+      <button id="gobtn" onclick="liveSearch()">Search</button>
+    </div>
     <div class="chips" id="chips"></div>
+    <div id="livewrap"></div>
+    <div class="sechead" id="demohead">Curated deals</div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" style="display:none">No matches — try another search.</div>
-    <p class="note">Prototype with demo data. In production, prices come from live retailer feeds; coupons and cashback from affiliate networks and crowdsourcing.</p>
+    <p class="note" id="footnote"></p>
   </div>
   <div id="detail" style="display:none"></div>
 </main>
 
 <script>
-const fmt = n => '$' + n.toFixed(2);
+/* ===== CONFIG: paste your Cloudflare Worker URL here (no trailing slash) ===== */
+const WORKER_URL = "https://gentle-term-9b43.sirikrishnachowdary2002.workers.dev";
+/* ============================================================================ */
 
-/* ---------- demo catalog ---------- */
+const fmt = n => '$' + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Estimated cashback available per store (portal/card offers), % back */
+const CB_RATES = {"amazon":1,"amazon.com":1,"walmart":2,"best buy":1.5,"target":1,"ebay":1,"costco":2,
+  "macy's":5,"kohl's":3,"nordstrom":2,"nordstrom rack":3,"nike":6,"foot locker":4,
+  "home depot":1,"lowe's":2,"wayfair":4,"gamestop":2,"b&h photo":1.5,"adorama":2,"rei":5,
+  "levi's":8,"dick's sporting goods":3,"office depot":4,"staples":2,"sam's club":2};
+function cbRate(store){ return CB_RATES[String(store).toLowerCase().trim()] ?? 1; }
+
+/* ---------- demo catalog (curated deals with coupon stacks) ---------- */
 const CATALOG = [
  {id:1, name:"Apple AirPods Pro (2nd gen, USB-C)", cat:"Electronics", emoji:"🎧", offers:[
    {store:"Amazon", price:199.00, ship:0, coupons:[], cashback:{src:"Card offer", pct:1}},
@@ -156,11 +181,7 @@ const CATALOG = [
  ]},
 ];
 
-/* ---------- deal engine ----------
-   Rules: all stackable coupons apply together; at most ONE non-stackable
-   coupon may be used (alone with stackables? No — non-stackable = exclusive).
-   We evaluate: (a) stackable set, (b) each non-stackable alone, pick cheapest.
-   % coupons apply to item price; fixed after. Cashback % applies to amount paid. */
+/* ---------- deal engine ---------- */
 function priceOffer(o){
   const stackable = o.coupons.filter(c=>c.stack);
   const exclusive = o.coupons.filter(c=>!c.stack);
@@ -187,6 +208,90 @@ function analyze(p){
   const rows = p.offers.map(o=>({o, r:priceOffer(o)})).sort((a,b)=>a.r.eff-b.r.eff);
   const worst = Math.max(...rows.map(x=>x.o.price + x.o.ship));
   return {rows, worst};
+}
+
+/* ---------- live search (via Cloudflare Worker proxy) ---------- */
+let liveResults = [];
+async function liveSearch(){
+  const q = $('search').value.trim();
+  if(!q) return;
+  if(!WORKER_URL){
+    $('livewrap').innerHTML = '<div class="err">Live search isn\'t configured yet — paste your Cloudflare Worker URL into WORKER_URL at the top of this file. Showing curated matches below.</div>';
+    return;
+  }
+  $('gobtn').disabled = true;
+  $('livewrap').innerHTML = '<div class="spinner">Searching stores…</div>';
+  try{
+    const res = await fetch(WORKER_URL + '/search?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if(data.error) throw new Error(data.error);
+    const items = (data.shopping_results||[]).filter(x=>x.extracted_price>0).slice(0,12);
+    liveResults = items;
+    if(!items.length){
+      $('livewrap').innerHTML = '<div class="err">No live results for that search.</div>';
+    } else {
+      $('livewrap').innerHTML = '<div class="sechead">Live results — sorted by effective price</div><div class="grid">' +
+        items.map((x,i)=>{
+          const cb = cbRate(x.source||'');
+          return {x, i, cb, eff: x.extracted_price*(1-cb/100)};
+        }).sort((a,b)=>a.eff-b.eff).map(({x,i,eff,cb})=>`
+          <div class="pcard" onclick="openLive(${i})">
+            ${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="" loading="lazy">`:'<div class="emoji">🛒</div>'}
+            <div class="cat">${esc(x.source||'store')}</div>
+            <h3>${esc(x.title)}</h3>
+            <div class="range">effective <span class="best">${fmt(eff)}</span> · listed ${fmt(x.extracted_price)}</div>
+            ${cb>0?`<span class="save-badge">~${cb}% cashback available</span>`:''}
+          </div>`).join('') + '</div>';
+    }
+  }catch(e){
+    $('livewrap').innerHTML = '<div class="err">Live search failed ('+esc(e.message)+'). Check that your Worker is deployed and the URL is correct.</div>';
+  }
+  $('gobtn').disabled = false;
+}
+
+async function openLive(i){
+  const x = liveResults[i];
+  if(!x) return;
+  $('home').style.display='none';
+  const d = $('detail'); d.style.display='block';
+  d.innerHTML = `<button class="back" onclick="goHome()">← Back to results</button>
+    <div class="dhead">${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="">`:'<div class="emoji">🛒</div>'}
+      <div><h2>${esc(x.title)}</h2><div class="cat">live price comparison</div></div></div>
+    <div class="spinner">Comparing sellers…</div>`;
+  window.scrollTo(0,0);
+  let offers = [];
+  if(x.product_id && WORKER_URL){
+    try{
+      const res = await fetch(WORKER_URL + '/product?id=' + encodeURIComponent(x.product_id));
+      const data = await res.json();
+      const sellers = (data.sellers_results && data.sellers_results.online_sellers) || [];
+      offers = sellers.map(s=>{
+        const price = parseMoney(s.base_price);
+        const ship = parseMoney(s.additional_price && s.additional_price.shipping);
+        if(!(price>0)) return null;
+        return {store:s.name, price, ship, link:s.direct_link||s.link,
+          coupons:[], cashback:{src:"Est. cashback", pct:cbRate(s.name||'')}};
+      }).filter(Boolean);
+    }catch(e){ /* fall back below */ }
+  }
+  if(!offers.length){
+    offers = [{store:x.source||'Store', price:x.extracted_price, ship:0, link:x.link,
+      coupons:[], cashback:{src:"Est. cashback", pct:cbRate(x.source||'')}}];
+  }
+  const a = analyze({offers});
+  const totalSave = a.worst - a.rows[0].r.eff;
+  d.innerHTML = `<button class="back" onclick="goHome()">← Back to results</button>
+    <div class="dhead">${x.thumbnail?`<img src="${esc(x.thumbnail)}" alt="">`:'<div class="emoji">🛒</div>'}
+      <div><h2>${esc(x.title)}</h2><div class="cat">comparing ${offers.length} seller${offers.length>1?'s':''} · live data</div></div></div>
+    ${totalSave>0.01?`<div class="totalsave">💰 Best deal saves you ${fmt(totalSave)} vs. the most expensive seller</div>`:''}
+    ${a.rows.map((r,idx)=>offerCard(r.o,r.r,idx===0)).join('')}
+    <p class="note">Effective price = price + shipping − estimated cashback. Verified coupon codes for live results are the next mod. Prices via Google Shopping and may lag by a few minutes.</p>`;
+}
+
+function parseMoney(s){
+  if(typeof s==='number') return s;
+  if(!s) return 0;
+  return parseFloat(String(s).replace(/[^0-9.]/g,''))||0;
 }
 
 /* ---------- UI ---------- */
@@ -221,8 +326,7 @@ function renderGrid(){
 function openDetail(id){
   const p = CATALOG.find(x=>x.id===id);
   const a = analyze(p);
-  const best = a.rows[0];
-  const totalSave = a.worst - best.r.eff;
+  const totalSave = a.worst - a.rows[0].r.eff;
   $('home').style.display='none';
   const d = $('detail'); d.style.display='block';
   d.innerHTML = `
@@ -241,12 +345,13 @@ function offerCard(o,r,isBest){
   for(const a of r.applied){
     lines.push(`<div class="line"><span class="lbl">${a.c.label}${a.c.code?`<span class="codepill">${a.c.code}</span>`:''}</span><span class="neg">−${fmt(a.amt)}</span></div>`);
   }
-  if(r.cb>0.004) lines.push(`<div class="line"><span class="lbl">${o.cashback.src} (${o.cashback.pct}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`);
+  if(r.cb>0.004) lines.push(`<div class="line"><span class="lbl">${esc(o.cashback.src)} (${o.cashback.pct}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`);
   const gross = o.price + o.ship;
+  const storeName = o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener">${esc(o.store)} ↗</a>` : esc(o.store);
   return `<div class="offer ${isBest?'best':''}">
     ${isBest?'<div class="bestflag">BEST DEAL</div>':''}
     <div class="orow">
-      <div><div class="store">${o.store}</div><div class="ship">${o.ship>0?fmt(o.ship)+' shipping':'Free shipping'}</div></div>
+      <div><div class="store">${storeName}</div><div class="ship">${o.ship>0?fmt(o.ship)+' shipping':'Free shipping'}</div></div>
       <div class="prices">
         <div class="final">${fmt(r.eff)}</div>
         ${gross-r.eff>0.01?`<div class="was">${fmt(gross)}</div><div class="savings">you save ${fmt(gross-r.eff)}</div>`:''}
@@ -258,6 +363,10 @@ function offerCard(o,r,isBest){
 function goHome(){ $('detail').style.display='none'; $('home').style.display='block'; }
 
 $('search').addEventListener('input', e=>{ query=e.target.value; renderGrid(); });
+$('search').addEventListener('keydown', e=>{ if(e.key==='Enter') liveSearch(); });
+$('footnote').textContent = WORKER_URL
+  ? "Live prices via Google Shopping. Cashback figures are typical portal/card rates — verify at checkout. Coupons on live results: next mod."
+  : "Curated deals use demo data. Live search activates once the Worker URL is configured.";
 renderChips(); renderGrid();
 </script>
 </body>
