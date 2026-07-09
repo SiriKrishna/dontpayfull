@@ -3,201 +3,267 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DontPayFull — Never overpay again</title>
-<meta name="description" content="Compare prices across every store, stack offers and cashback, pay the lowest price.">
+<title>DontPayFull — Know the right price. Pay less.</title>
+<meta name="description" content="One search, every store. We find the best real price after offers & cashback — and tell you if it's actually a good deal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0a0f1c; --bg2:#0e1526; --card:#131c31; --card2:#182338;
-    --ink:#eef2f9; --muted:#8b96ab; --line:#22304d;
-    --brand:#10b981; --brand2:#06b6d4; --accent:#f59e0b; --danger:#f87171;
-    --grad:linear-gradient(92deg,#10b981,#06b6d4);
-    --shadow:0 10px 34px rgba(0,0,0,.45);
-    --radius:16px;
+    --bg:#070b14; --bg2:#0b1120; --card:#111a2e; --card2:#16213a; --glass:rgba(17,26,46,.72);
+    --ink:#f1f5fb; --muted:#8593ab; --line:#1f2c49; --line2:#2a3a5f;
+    --brand:#22d38b; --brand2:#22b8d3; --accent:#ffb648; --danger:#ff7d7d;
+    --grad:linear-gradient(92deg,#22d38b,#22b8d3);
+    --sh:0 14px 44px rgba(0,0,0,.5); --sh2:0 4px 16px rgba(0,0,0,.35);
+    --r:18px;
   }
   [data-theme="light"]{
-    --bg:#f4f6fa; --bg2:#eef1f7; --card:#ffffff; --card2:#f7f9fc;
-    --ink:#131c2e; --muted:#5f6b82; --line:#e3e8f1;
-    --shadow:0 10px 30px rgba(30,48,90,.10);
+    --bg:#f2f5fa; --bg2:#e9edf5; --card:#ffffff; --card2:#f4f7fc; --glass:rgba(255,255,255,.8);
+    --ink:#101828; --muted:#5b6880; --line:#e2e8f2; --line2:#cdd7e6;
+    --sh:0 14px 40px rgba(25,45,90,.12); --sh2:0 4px 14px rgba(25,45,90,.08);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .3s}
-  body::before{content:"";position:fixed;inset:0;background:
-    radial-gradient(600px 300px at 15% -5%, rgba(16,185,129,.14), transparent 60%),
-    radial-gradient(700px 350px at 90% -10%, rgba(6,182,212,.12), transparent 60%);
-    pointer-events:none;z-index:0}
-  header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;
-    padding:14px clamp(16px,4vw,36px);backdrop-filter:blur(14px);
-    background:color-mix(in srgb, var(--bg) 72%, transparent);border-bottom:1px solid var(--line)}
-  .logo{font-size:21px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:15px}
+  h1,h2,h3,.sg{font-family:"Space Grotesk",Inter,sans-serif}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(720px 340px at 12% -6%, rgba(34,211,139,.13), transparent 62%),
+    radial-gradient(800px 380px at 92% -12%, rgba(34,184,211,.11), transparent 62%)}
+  /* ============ header ============ */
+  header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;
+    padding:13px clamp(14px,4vw,36px);backdrop-filter:blur(16px);background:var(--glass);border-bottom:1px solid var(--line)}
+  .logo{font-family:"Space Grotesk";font-size:20px;font-weight:700;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
   .logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .logo span{color:var(--accent)}
   .spacer{flex:1}
-  .hbtn{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);
-    background:var(--card);color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .18s}
+  .hbtn{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;font-family:Inter}
   .hbtn:hover{border-color:var(--brand);transform:translateY(-1px)}
-  .badge{background:var(--grad);color:#04211a;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
-  main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:34px clamp(16px,4vw,36px) 90px}
-  /* hero */
-  .hero{text-align:center;margin:14px 0 26px}
-  .hero h1{font-size:clamp(28px,4.6vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.12}
+  .badge{background:var(--grad);color:#03130c;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+  main{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:26px clamp(14px,4vw,36px) 90px}
+  /* ============ hero ============ */
+  .hero{text-align:center;margin:30px 0 8px}
+  .hero h1{font-size:clamp(30px,5vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.08}
   .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--muted);font-size:15.5px;margin-top:10px}
-  /* search */
-  .searchwrap{position:relative;max-width:660px;margin:26px auto 14px}
-  .searchbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);
-    border-radius:18px;padding:6px 8px 6px 18px;box-shadow:var(--shadow);transition:border .2s}
-  .searchbox:focus-within{border-color:var(--brand)}
-  .searchbox svg{flex:none;opacity:.55}
-  #q{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:16.5px;padding:12px 0}
+  .hero p{color:var(--muted);font-size:16px;margin:14px auto 0;max-width:520px;line-height:1.55}
+  .statrow{display:flex;gap:22px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat .n{font-family:"Space Grotesk";font-size:20px;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+  /* ============ search ============ */
+  .searchzone{position:sticky;top:64px;z-index:50;padding:14px 0 6px;margin:16px -6px 6px;background:linear-gradient(var(--bg) 78%,transparent)}
+  .searchwrap{position:relative;max-width:640px;margin:0 auto}
+  .searchbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line2);
+    border-radius:20px;padding:6px 8px 6px 18px;box-shadow:var(--sh2);transition:all .2s}
+  .searchbox:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(34,211,139,.13),var(--sh2)}
+  .searchbox svg{flex:none;opacity:.5}
+  #q{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:16px;padding:11px 0;font-family:Inter;min-width:0}
   #q::placeholder{color:var(--muted)}
-  #go{border:none;border-radius:13px;background:var(--grad);color:#04211a;font-size:15px;font-weight:800;
-    padding:12px 24px;cursor:pointer;transition:transform .15s,box-shadow .15s}
-  #go:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,185,129,.35)}
-  #go:disabled{opacity:.6;transform:none;box-shadow:none}
-  .trend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 8px;max-width:720px}
+  #go{border:none;border-radius:14px;background:var(--grad);color:#03130c;font-size:14.5px;font-weight:800;font-family:Inter;
+    padding:12px 22px;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+  #go:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(34,211,139,.35)}
+  #go:disabled{opacity:.55;transform:none;box-shadow:none}
+  .suggest{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--card);border:1px solid var(--line2);
+    border-radius:16px;box-shadow:var(--sh);overflow:hidden;display:none;z-index:55}
+  .suggest.open{display:block}
+  .sitem{display:flex;align-items:center;gap:11px;padding:12px 17px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+  .sitem:hover,.sitem.sel{background:var(--card2)}
+  .sitem .tagtxt{margin-left:auto;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .trend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px auto 0;max-width:760px}
   .tchip{padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);
-    color:var(--muted);font-size:13px;cursor:pointer;transition:all .15s}
-  .tchip:hover{color:var(--ink);border-color:var(--brand)}
-  /* toolbar */
-  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 16px}
-  .toolbar .title{font-size:15px;font-weight:700}
-  .toolbar .count{color:var(--muted);font-size:13px}
-  .toolbar .spacer{flex:1}
-  select.ctl,button.ctl{background:var(--card);border:1px solid var(--line);color:var(--ink);
-    border-radius:11px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;outline:none}
+    color:var(--muted);font-size:13px;cursor:pointer;transition:all .15s;font-family:Inter}
+  .tchip:hover{color:var(--ink);border-color:var(--brand);transform:translateY(-1px)}
+  /* ============ best pick hero card ============ */
+  .verdictwrap{margin:22px 0 10px}
+  .bestpick{position:relative;display:flex;gap:clamp(14px,3vw,28px);align-items:center;background:
+    linear-gradient(var(--card),var(--card)) padding-box,
+    linear-gradient(120deg,#22d38b66,#22b8d366,transparent 60%) border-box;
+    border:1.5px solid transparent;border-radius:24px;padding:clamp(18px,3vw,28px);box-shadow:var(--sh)}
+  .bp-img{width:clamp(110px,16vw,170px);height:clamp(110px,16vw,170px);border-radius:18px;background:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+  .bp-img img{width:88%;height:88%;object-fit:contain}
+  .bp-label{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--brand)}
+  .bp-label .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 10px var(--brand)}
+  .bestpick h2{font-size:clamp(16px,2.4vw,21px);font-weight:600;line-height:1.35;margin:7px 0 4px}
+  .bp-meta{font-size:13px;color:var(--muted)}
+  .bp-buyrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .bp-price{font-family:"Space Grotesk";font-size:clamp(28px,4.4vw,38px);font-weight:700;letter-spacing:-.02em;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+  .bp-was{color:var(--muted);text-decoration:line-through;font-size:15px}
+  .bp-save{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);font-size:13px;font-weight:700;
+    border-radius:999px;padding:5px 13px}
+  .bp-cta{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#03130c;font-weight:800;font-size:15px;
+    border-radius:14px;padding:13px 24px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .bp-cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(34,211,139,.4)}
+  .bp-alt{font-size:13px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .bp-alt:hover{color:var(--ink)}
+  .bp-detail{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+  /* deal score ring */
+  .ring{--p:75;--c:var(--brand);width:64px;height:64px;border-radius:50%;flex:none;
+    background:conic-gradient(var(--c) calc(var(--p)*1%), var(--line) 0);display:flex;align-items:center;justify-content:center;position:relative}
+  .ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+  .ring b{position:relative;font-family:"Space Grotesk";font-size:19px;font-weight:700;color:var(--c)}
+  .ring .rl{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:800;
+    letter-spacing:.09em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+  /* runner-up picks */
+  .altpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 6px}
+  .altpick{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:13px 15px;cursor:pointer;transition:all .16s}
+  .altpick:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:var(--sh2)}
+  .altpick .ic{font-size:21px;flex:none}
+  .altpick .t{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .altpick .d{font-size:13.5px;font-weight:600;margin-top:2px;line-height:1.35}
+  .altpick .p{margin-left:auto;font-family:"Space Grotesk";font-weight:700;font-size:17px;color:var(--brand);white-space:nowrap}
+  /* ============ toolbar & chips ============ */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:26px 0 12px}
+  .toolbar .title{font-family:"Space Grotesk";font-size:16px;font-weight:600}
+  .toolbar .count{color:var(--muted);font-size:12.5px}
+  select.ctl,button.ctl{background:var(--card);border:1px solid var(--line);color:var(--ink);font-family:Inter;
+    border-radius:11px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;outline:none;transition:all .15s}
   button.ctl.on{border-color:var(--brand);color:var(--brand)}
-  /* grid + cards */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
-  .card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s,border .18s}
-  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
-  .imgwrap{position:relative;height:170px;background:#fff;display:flex;align-items:center;justify-content:center}
-  .imgwrap img{max-width:82%;max-height:82%;object-fit:contain}
-  .imgwrap .ph{font-size:44px}
-  .tagbadge{position:absolute;top:10px;left:10px;background:var(--accent);color:#3a2703;font-size:11px;font-weight:800;
-    padding:3px 9px;border-radius:999px}
-  .condbadge{position:absolute;bottom:10px;left:10px;background:rgba(15,23,42,.82);color:#fbbf24;font-size:10.5px;
-    font-weight:700;padding:3px 8px;border-radius:999px;text-transform:capitalize}
-  .heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
-    background:rgba(15,23,42,.55);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
-  .heart:hover{transform:scale(1.12)}
-  .heart.on{color:#fb7185;background:rgba(15,23,42,.8)}
-  .cbody{display:flex;flex-direction:column;gap:6px;padding:14px 15px 16px;flex:1}
-  .storeline{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--muted);
-    text-transform:uppercase;letter-spacing:.05em}
-  .card h3{font-size:14.5px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
-  .stars{color:#fbbf24;font-size:12.5px;letter-spacing:1px}
-  .stars span{color:var(--muted);font-size:12px;letter-spacing:0;margin-left:5px}
-  .priceline{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:6px}
-  .eff{font-size:21px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .strike{color:var(--muted);font-size:13px;text-decoration:line-through}
-  .cbnote{font-size:11.5px;color:var(--brand)}
-  .deliv{font-size:11.5px;color:var(--muted)}
-  /* skeleton */
-  @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
-  .sk{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--card)}
-  .sk .b{height:170px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:800px 100%;animation:shimmer 1.2s infinite}
-  .sk .l{height:13px;margin:13px 15px;border-radius:6px;background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%);background-size:800px 100%;animation:shimmer 1.2s infinite}
-  .sk .l.s{width:55%}
-  /* sections */
-  .sechead{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted);
-    text-transform:uppercase;letter-spacing:.09em;margin:36px 0 14px}
-  .sechead::after{content:"";flex:1;height:1px;background:var(--line)}
-  .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--muted);margin:14px 0}
-  .msg.error{border-color:color-mix(in srgb,var(--danger) 40%,var(--line));color:var(--danger)}
-  /* overlay drawer */
-  .overlay{position:fixed;inset:0;z-index:90;background:rgba(4,8,18,.62);backdrop-filter:blur(4px);
-    display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:5vh 16px 40px;
-    opacity:0;pointer-events:none;transition:opacity .22s}
-  .overlay.open{opacity:1;pointer-events:auto}
-  .sheet{width:100%;max-width:760px;background:var(--bg2);border:1px solid var(--line);border-radius:22px;
-    box-shadow:var(--shadow);padding:26px clamp(16px,3.5vw,32px) 30px;transform:translateY(18px);transition:transform .25s}
-  .overlay.open .sheet{transform:none}
-  .sheet .top{display:flex;gap:16px;align-items:flex-start}
-  .sheet .top img{width:86px;height:86px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
-  .sheet h2{font-size:19px;line-height:1.35;font-weight:700}
-  .sheet .sub{color:var(--muted);font-size:13px;margin-top:5px}
-  .xbtn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
-    background:var(--card);color:var(--muted);font-size:16px;cursor:pointer}
-  .xbtn:hover{color:var(--ink)}
-  .bestbanner{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--brand) 14%,transparent);
-    border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);color:var(--brand);
-    border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;margin:18px 0 14px}
-  .seller{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:14px 16px;margin-bottom:10px;transition:border .15s}
-  .seller.best{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
-  .seller .sname{font-weight:700;font-size:15px}
-  .seller .sdetail{font-size:12px;color:var(--muted);margin-top:3px}
-  .seller .sright{margin-left:auto;text-align:right}
-  .seller .seff{font-size:18px;font-weight:800;color:var(--brand)}
-  .seller .stot{font-size:12px;color:var(--muted)}
-  .buy{display:inline-block;margin-left:14px;background:var(--grad);color:#04211a;font-weight:800;font-size:13px;
-    border-radius:10px;padding:9px 16px;text-decoration:none;transition:transform .13s}
-  .buy:hover{transform:translateY(-1px)}
-  .finequote{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
-  .sharebtn{margin-top:4px}
-  /* curated stack detail rows */
-  .stackrow{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--muted)}
-  .stackrow b{color:var(--ink);font-weight:600}
-  .stackrow .neg{color:var(--brand);font-weight:700}
-  .code{background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed var(--accent);color:var(--accent);
-    font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px}
-  .valuebadge{position:absolute;bottom:10px;right:10px;background:var(--grad);color:#04211a;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
-  .unit{font-size:12px;color:var(--muted)}
-  .unit b{color:var(--ink);font-weight:700}
-  .couponhint{font-size:11.5px;color:var(--accent)}
-  .fchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
-  .fchip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;cursor:pointer;transition:all .15s}
+  .fchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+  .fchip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:12.5px;cursor:pointer;transition:all .15s;font-family:Inter}
   .fchip:hover{color:var(--ink)}
   .fchip.on{border-color:var(--brand);color:var(--brand);font-weight:700;background:color-mix(in srgb,var(--brand) 10%,var(--card))}
-  .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:2px}
-  .dcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
-  .dlogo{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card2);flex:none}
-  .dcard .dname{font-weight:700;font-size:14.5px}
-  .dcard .dnote{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
-  .promotag{display:inline-block;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;margin-top:5px}
-  .tips{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px 10px;margin-top:4px}
+  .flabel{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:2px}
+  /* ============ product cluster rows ============ */
+  .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:12px}
+  .prow{display:flex;gap:15px;align-items:center;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:all .17s;position:relative}
+  .prow:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--line2)}
+  .prow .pimg{width:74px;height:74px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+  .prow .pimg img{width:86%;height:86%;object-fit:contain}
+  .prow .pimg .ph{font-size:30px}
+  .prow .mid{flex:1;min-width:0}
+  .prow h3{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:Inter}
+  .prow .meta{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .sizechip{background:var(--card2);border-radius:7px;padding:2px 8px;font-weight:600;font-size:11.5px}
+  .condchip{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-radius:7px;padding:2px 8px;font-weight:700;font-size:11px;text-transform:capitalize}
+  .stars{color:#ffc94d;font-size:12px;letter-spacing:.5px}
+  .stars span{color:var(--muted);margin-left:4px;letter-spacing:0}
+  .logostrip{display:flex;align-items:center;margin-top:8px}
+  .slogo{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);background:#fff;margin-right:-7px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;font-weight:800;color:#333}
+  .slogo img{width:100%;height:100%;object-fit:cover}
+  .morelogos{margin-left:13px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .prow .right{text-align:right;flex:none}
+  .prow .from{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .prow .pr{font-family:"Space Grotesk";font-size:20px;font-weight:700;color:var(--brand);line-height:1.15}
+  .prow .un{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .scorepill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;margin-top:6px}
+  .valuetag{position:absolute;top:-9px;left:14px;background:var(--grad);color:#03130c;font-size:10px;font-weight:800;
+    letter-spacing:.05em;padding:3px 10px;border-radius:999px}
+  /* ============ skeleton ============ */
+  @keyframes shimmer{0%{background-position:-420px 0}100%{background-position:420px 0}}
+  .skrow{display:flex;gap:15px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--card)}
+  .skb{border-radius:12px;background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%);background-size:840px 100%;animation:shimmer 1.15s infinite}
+  .skhero{height:170px;border-radius:24px;border:1px solid var(--line);background:var(--card);margin:22px 0 14px;overflow:hidden;position:relative}
+  .skhero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 25%,color-mix(in srgb,var(--line) 45%,transparent) 50%,transparent 75%);background-size:840px 100%;animation:shimmer 1.15s infinite}
+  .loadmsg{text-align:center;color:var(--muted);font-size:13.5px;margin:8px 0 16px}
+  /* ============ sections ============ */
+  .sechead{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-size:13px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.11em;margin:34px 0 14px}
+  .sechead::after{content:"";flex:1;height:1px;background:var(--line)}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:14px;color:var(--muted);margin:14px 0;line-height:1.6}
+  .msg.error{border-color:color-mix(in srgb,var(--danger) 40%,var(--line));color:var(--danger)}
+  /* ============ sheet ============ */
+  .overlay{position:fixed;inset:0;z-index:90;background:rgba(2,6,14,.68);backdrop-filter:blur(5px);
+    display:flex;justify-content:center;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .22s}
+  @media(min-width:720px){ .overlay{align-items:flex-start;padding:5vh 16px 40px;overflow-y:auto} }
+  .overlay.open{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:780px;background:var(--bg2);border:1px solid var(--line2);
+    border-radius:26px 26px 0 0;box-shadow:var(--sh);padding:24px clamp(16px,3.5vw,32px) 34px;
+    transform:translateY(30px);transition:transform .26s cubic-bezier(.3,1.2,.4,1);max-height:88vh;overflow-y:auto}
+  @media(min-width:720px){ .sheet{border-radius:26px;max-height:none} }
+  .overlay.open .sheet{transform:none}
+  .sheet .top{display:flex;gap:16px;align-items:flex-start}
+  .sheet .top .simg{width:82px;height:82px;border-radius:15px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sheet .top img{width:86%;height:86%;object-fit:contain}
+  .sheet h2{font-size:18px;line-height:1.35;font-weight:600;font-family:Inter}
+  .sheet .sub{color:var(--muted);font-size:13px;margin-top:5px}
+  .xbtn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);font-size:15px;cursor:pointer}
+  .xbtn:hover{color:var(--ink)}
+  .pricebar{position:relative;height:8px;border-radius:99px;margin:26px 8px 34px;
+    background:linear-gradient(90deg,#22d38b,#ffb648 55%,#ff7d7d)}
+  .pb-dot{position:absolute;top:50%;width:17px;height:17px;border-radius:50%;background:var(--ink);border:3.5px solid var(--bg2);
+    transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .pb-lab{position:absolute;top:14px;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .seller{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);
+    border-radius:15px;padding:13px 15px;margin-bottom:9px;transition:border .15s}
+  .seller.best{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+  .seller .slg{width:34px;height:34px;border-radius:10px;background:#fff;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#333}
+  .seller .slg img{width:100%;height:100%;object-fit:cover}
+  .seller .sname{font-weight:700;font-size:14.5px}
+  .seller .sdetail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .seller .sright{margin-left:auto;text-align:right;flex:none}
+  .seller .seff{font-family:"Space Grotesk";font-size:17.5px;font-weight:700;color:var(--brand)}
+  .seller .stot{font-size:11px;color:var(--muted)}
+  .buy{display:inline-block;margin-left:12px;background:var(--grad);color:#03130c;font-weight:800;font-size:12.5px;
+    border-radius:11px;padding:9px 15px;text-decoration:none;transition:transform .13s;white-space:nowrap;flex:none}
+  .buy:hover{transform:translateY(-1px)}
+  .bestflag{background:var(--brand);color:#03130c;font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:7px;letter-spacing:.05em}
+  .finequote{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .tips{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:6px 16px 10px;margin-top:4px}
   .tips .tiprow{display:flex;gap:9px;font-size:13px;color:var(--muted);padding:6px 0;line-height:1.5}
   .tips .tiprow b{color:var(--ink)}
-  footer{position:relative;z-index:1;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;
-    text-align:center;padding:22px;line-height:1.6}
-  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);z-index:99;
+  .dcard{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:9px}
+  .dlogo{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;background:var(--card2);flex:none}
+  .dcard .dname{font-weight:700;font-size:14px}
+  .dcard .dnote{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .promotag{display:inline-block;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;margin-top:5px}
+  /* watchlist heart */
+  .wheart{background:none;border:none;color:var(--muted);font-size:19px;cursor:pointer;flex:none;transition:transform .15s}
+  .wheart:hover{transform:scale(1.15)}
+  .wheart.on{color:#fb7185}
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text-align:center;padding:24px;line-height:1.7}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);z-index:99;
     background:var(--card);border:1px solid var(--brand);color:var(--ink);font-size:13.5px;font-weight:600;
-    padding:11px 20px;border-radius:12px;box-shadow:var(--shadow);transition:transform .25s}
+    padding:12px 22px;border-radius:13px;box-shadow:var(--sh);transition:transform .28s cubic-bezier(.3,1.3,.4,1)}
   .toast.show{transform:translateX(-50%) translateY(0)}
-  @media(max-width:560px){ .imgwrap{height:140px} .hero p{font-size:14px} }
+  @media(max-width:640px){
+    .bestpick{flex-direction:column;text-align:center}
+    .bp-buyrow{justify-content:center}
+    .ring{position:absolute;top:14px;right:14px;width:54px;height:54px}
+    .ring b{font-size:16px}
+    .ring .rl{display:none}
+    .statrow{gap:16px}
+  }
 </style>
 </head>
 <body data-theme="dark">
 <header>
   <div class="logo" onclick="goHome()"><b>DontPay</b><span>Full</span></div>
   <div class="spacer"></div>
-  <button class="hbtn" id="watchbtn" onclick="showWatchlist()">♡ Watchlist <span class="badge" id="wcount">0</span></button>
-  <button class="hbtn" id="themebtn" onclick="toggleTheme()">◐</button>
+  <button class="hbtn" onclick="showWatchlist()">♡ <span class="badge" id="wcount">0</span></button>
+  <button class="hbtn" onclick="toggleTheme()">◐</button>
 </header>
 
 <main>
   <section class="hero" id="hero">
-    <h1>One search. Every store.<br><em>The lowest real price.</em></h1>
-    <p>Live prices across US retailers — ranked by what you'd <b>actually pay</b> after offers &amp; cashback.</p>
+    <h1>Know the right price.<br><em>Pay less. Every time.</em></h1>
+    <p>Search once — we scan every store, score the deal, and tell you exactly where to buy.</p>
+    <div class="statrow">
+      <div class="stat"><div class="n">40+</div><div class="l">stores scanned</div></div>
+      <div class="stat"><div class="n">0–100</div><div class="l">deal score</div></div>
+      <div class="stat"><div class="n">$/oz</div><div class="l">true unit price</div></div>
+    </div>
   </section>
 
-  <div class="searchwrap">
-    <div class="searchbox">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
-      <input id="q" type="search" placeholder="Search any product — earbuds, sneakers, coffee…" autocomplete="off">
-      <button id="go" onclick="doSearch()">Search</button>
+  <div class="searchzone">
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+        <input id="q" type="search" placeholder="Try “toleriane cleanser” or “airpods pro”…" autocomplete="off">
+        <button id="go" onclick="doSearch()">Search</button>
+      </div>
+      <div class="suggest" id="suggest"></div>
     </div>
   </div>
   <div class="trend" id="trend"></div>
 
   <div id="results"></div>
-
-  <div id="curated">
-    <div class="sechead">Curated coupon stacks</div>
-    <div class="grid" id="curgrid"></div>
-  </div>
 </main>
 
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
@@ -206,8 +272,8 @@
 <div class="toast" id="toast"></div>
 
 <footer>
-  Live prices via Google Shopping · Cashback estimates are typical portal/card rates — verify at checkout.<br>
-  Curated stacks are demo data illustrating coupon stacking. DontPayFull v2.
+  Live prices via Google Shopping · Deal scores compare each offer against the market for that product.<br>
+  Cashback estimates are typical portal/card rates — verify at checkout. DontPayFull v4.
 </footer>
 
 <script>
@@ -219,17 +285,67 @@ const $ = id => document.getElementById(id);
 const fmt = n => '$' + (n>=100 ? n.toFixed(0) : n.toFixed(2));
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const CB_RATES = {"amazon":1,"amazon.com":1,"walmart":2,"best buy":1.5,"target":1,"ebay":1,"costco":2,
-  "macy's":5,"kohl's":3,"nordstrom":2,"nordstrom rack":3,"nike":6,"foot locker":4,"home depot":1,
-  "lowe's":2,"wayfair":4,"gamestop":2,"b&h photo":1.5,"adorama":2,"rei":5,"levi's":8,
-  "dick's sporting goods":3,"office depot":4,"staples":2,"sam's club":2,"walgreens":4,"cvs":3};
+/* ---------- store knowledge: logos + cashback ---------- */
+const STORE_DOMAINS = {"amazon":"amazon.com","walmart":"walmart.com","target":"target.com","best buy":"bestbuy.com",
+  "costco":"costco.com","ebay":"ebay.com","ulta":"ulta.com","sephora":"sephora.com","cvs":"cvs.com",
+  "walgreens":"walgreens.com","kroger":"kroger.com","sam's club":"samsclub.com","home depot":"homedepot.com",
+  "lowe's":"lowes.com","macy's":"macys.com","kohl's":"kohls.com","nordstrom":"nordstrom.com","nike":"nike.com",
+  "foot locker":"footlocker.com","gamestop":"gamestop.com","wayfair":"wayfair.com","rei":"rei.com",
+  "dermstore":"dermstore.com","lookfantastic":"lookfantastic.com","la roche-posay":"laroche-posay.us",
+  "gnc":"gnc.com","vitamin shoppe":"vitaminshoppe.com","chewy":"chewy.com","petco":"petco.com","office depot":"officedepot.com",
+  "staples":"staples.com","instacart":"instacart.com","doordash":"doordash.com","uber eats":"ubereats.com","bed bath":"bedbathandbeyond.com"};
+function storeDomain(store){
+  const s = String(store||'').toLowerCase();
+  for(const k in STORE_DOMAINS) if(s.includes(k)) return STORE_DOMAINS[k];
+  return null;
+}
+function logoHTML(store, cls){
+  const d = storeDomain(store);
+  const initial = esc((store||'?').trim()[0]||'?').toUpperCase();
+  return `<div class="${cls}">${d?`<img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.replaceWith('${initial}')">`:initial}</div>`;
+}
+const CB_RATES = {"amazon":1,"walmart":2,"best buy":1.5,"target":1,"ebay":1,"costco":2,"macy's":5,"kohl's":3,
+  "nordstrom":2,"nike":6,"foot locker":4,"home depot":1,"lowe's":2,"wayfair":4,"gamestop":2,"rei":5,"levi's":8,
+  "office depot":4,"staples":2,"sam's club":2,"walgreens":4,"cvs":3,"ulta":3,"sephora":2,"dermstore":5,
+  "lookfantastic":6,"gnc":5,"vitamin shoppe":4,"chewy":3,"petco":4,"kroger":2};
 function cbRate(store){
-  const s = String(store||'').toLowerCase().trim();
-  if(CB_RATES[s]!=null) return CB_RATES[s];
-  for(const k in CB_RATES) if(s.startsWith(k)||s.includes(k)) return CB_RATES[k];
+  const s = String(store||'').toLowerCase();
+  for(const k in CB_RATES) if(s.includes(k)) return CB_RATES[k];
   return 1;
 }
 const effOf = x => x.price * (1 - cbRate(x.store)/100);
+
+/* ---------- coupon intelligence ---------- */
+const COUPON_HINTS = {
+  "ulta":["Ulta Rewards members get rotating 20% off coupons","$3.50 off $15 offers are common"],
+  "sephora":["Beauty Insider seasonal 10–20% sale events"],
+  "walgreens":["15–25% off promo codes run most weeks","myWalgreens: extra rewards on beauty"],
+  "cvs":["20–30% off pickup codes in the CVS app","ExtraBucks rewards on health & beauty"],
+  "target":["RedCard takes an extra 5% off","Target Circle often has personal-care offers"],
+  "walmart":["Check for rollback pricing","Walmart+ gets free shipping, no minimum"],
+  "amazon":["Look for a clip-coupon on the listing","Subscribe & Save takes 5–15% off"],
+  "costco":["Member-only instant savings booklets"],
+  "sam's club":["Instant Savings for members"],
+  "kroger":["Digital coupons stack with weekly sales"],
+  "la roche-posay":["Brand site: 15% off first order with email signup"],
+  "dermstore":["Frequent 15–20% off codes for new customers"],
+  "lookfantastic":["Almost always running 15–25% off codes"],
+};
+function couponsFor(store){
+  const s = String(store||'').toLowerCase(); const out=[];
+  for(const k in COUPON_HINTS) if(s.includes(k)) out.push(...COUPON_HINTS[k].map(h=>({store, hint:h})));
+  return out;
+}
+
+/* ---------- delivery apps ---------- */
+const DELIVERY = [
+  {name:"Instacart", icon:"🥕", url:q=>"https://www.instacart.com/store/s?k="+encodeURIComponent(q),
+   note:"Costco, Target, CVS, grocery & beauty stores", promo:"Typical: $10 off first order · free delivery $35+"},
+  {name:"DoorDash", icon:"🛵", url:q=>"https://www.doordash.com/search/store/"+encodeURIComponent(q),
+   note:"CVS, Walgreens & grocery via DashMart", promo:"Typical: 25–40% off select stores · DashPass free delivery"},
+  {name:"Uber Eats", icon:"🛍️", url:q=>"https://www.ubereats.com/search?q="+encodeURIComponent(q),
+   note:"Drugstores, convenience & grocery", promo:"Typical: $ off promos in app · Uber One free delivery"},
+];
 
 /* ---------- size parsing & unit price ---------- */
 const UNITS = {"fl oz":{b:"ml",f:29.5735},"floz":{b:"ml",f:29.5735},"ml":{b:"ml",f:1},
@@ -260,68 +376,88 @@ function unitPrice(price, s){
   if(s.base==='g')  return {v:price/(s.qty/28.3495), u:'/oz'};
   return {v:price/s.qty, u:'/ct'};
 }
-const upStr = up => up ? (up.v<1 ? '$'+up.v.toFixed(2) : '$'+up.v.toFixed(2)) + up.u : '';
+const upStr = up => up ? '$'+up.v.toFixed(2)+up.u : '';
+function sizeKey(s){ return s ? s.base+':'+Math.round(s.qty) : null; }
 
-/* ---------- coupon intelligence (typical offers by store) ---------- */
-const COUPON_HINTS = {
-  "ulta":["Ulta Rewards members get rotating 20% off coupons","$3.50 off $15 offers are common"],
-  "sephora":["Beauty Insider seasonal 10–20% sale events"],
-  "walgreens":["15–25% off promo codes run most weeks","myWalgreens: extra rewards on beauty/personal care"],
-  "cvs":["20–30% off pickup codes in the CVS app","ExtraBucks rewards on health & beauty"],
-  "target":["RedCard takes an extra 5% off","Target Circle often has personal-care offers"],
-  "walmart":["Check for rollback pricing","Walmart+ gets free shipping, no minimum"],
-  "amazon":["Look for a clip-coupon on the listing","Subscribe & Save takes 5–15% off"],
-  "costco":["Member-only instant savings booklets"],
-  "sam's club":["Instant Savings for members"],
-  "kroger":["Digital coupons stack with weekly sales"],
-  "la roche-posay":["Brand site: 15% off first order with email signup"],
-  "dermstore":["Frequent 15–20% off codes for new customers"],
-  "lookfantastic":["Almost always running 15–25% off codes"],
-};
-function couponsFor(store){
-  const s = String(store||'').toLowerCase(); const out=[];
-  for(const k in COUPON_HINTS) if(s.includes(k)) out.push(...COUPON_HINTS[k].map(h=>({store, hint:h})));
-  return out;
+/* ---------- clustering: one product, many sellers ---------- */
+const STOP = new Set(['the','a','an','with','for','and','of','new','by','in','to','&','-','—','|']);
+function tokens(title){
+  return new Set(String(title||'').toLowerCase().replace(/[^a-z0-9. ]/g,' ').split(/\s+/)
+    .filter(w=>w && w.length>1 && !STOP.has(w) && !/^\d+(\.\d+)?$/.test(w)));
+}
+function jac(a,b){
+  let inter=0; for(const t of a) if(b.has(t)) inter++;
+  return inter / (a.size + b.size - inter || 1);
+}
+function clusterize(items){
+  const clusters = [];
+  items.forEach((x,i)=>{
+    x._size ??= parseSize(x.title);
+    x._tok ??= tokens(x.title);
+    x._eff = effOf(x);
+    x._up = unitPrice(x.price, x._size);
+    x._i = i;
+    const sk = sizeKey(x._size);
+    let home = null;
+    for(const c of clusters){
+      if(c.sk===sk && jac(x._tok, c.rep._tok) >= 0.45){ home=c; break; }
+    }
+    if(!home){ home = {rep:x, sk, items:[], pos:i}; clusters.push(home); }
+    home.items.push(x);
+    if(x.title.length < home.rep.title.length) home.rep = x;
+  });
+  for(const c of clusters){
+    c.items.sort((a,b)=>a._eff-b._eff);
+    c.best = c.items[0];
+    c.thumb = (c.items.find(x=>x.thumb)||{}).thumb;
+    c.prices = c.items.map(x=>x.price).sort((a,b)=>a-b);
+    c.median = c.prices[Math.floor(c.prices.length/2)];
+    c.rating = Math.max(...c.items.map(x=>x.rating||0)) || null;
+    c.reviews = Math.max(...c.items.map(x=>x.reviews||0)) || null;
+  }
+  return clusters;
 }
 
-/* ---------- delivery apps ---------- */
-const DELIVERY = [
-  {name:"Instacart", icon:"🥕", url:q=>"https://www.instacart.com/store/s?k="+encodeURIComponent(q),
-   note:"Delivers from Costco, Target, CVS, grocery & beauty stores", promo:"Typical: $10 off first order · free delivery on $35+"},
-  {name:"DoorDash", icon:"🛵", url:q=>"https://www.doordash.com/search/store/"+encodeURIComponent(q),
-   note:"CVS, Walgreens & grocery via DashMart", promo:"Typical: 25–40% off select stores rotates · DashPass free delivery"},
-  {name:"Uber Eats", icon:"🛍️", url:q=>"https://www.ubereats.com/search?q="+encodeURIComponent(q),
-   note:"Drugstores, convenience & grocery", promo:"Typical: $ off promos in app · Uber One free delivery"},
-];
+/* ---------- deal score ---------- */
+function dealScore(x, cluster){
+  let s = 55;
+  const ref = cluster ? cluster.median : x.price;
+  if(ref > 0){ s += Math.max(-28, Math.min(30, ((ref - x._eff)/ref)*130 )); }
+  if(x.tag || x.oldPrice) s += 5;
+  if(x.rating) s += Math.max(-8, Math.min(8, (x.rating-4.2)*10));
+  if((x.reviews||0) > 1000) s += 4;
+  if(x.cond) s -= 15;
+  return Math.round(Math.max(5, Math.min(99, s)));
+}
+function scoreMeta(s){
+  if(s>=80) return {c:'#22d38b', w:'Excellent deal', e:'🔥'};
+  if(s>=65) return {c:'#7ee06f', w:'Good deal', e:'👍'};
+  if(s>=50) return {c:'#ffb648', w:'Fair price', e:'🤝'};
+  return {c:'#ff7d7d', w:'Overpriced', e:'💸'};
+}
 
 /* ---------- state ---------- */
-let state = { items:[], q:'', sort:'best', hideUsed:false, loading:false, sizeSel:null, storeSel:null };
+let state = { items:[], clusters:[], q:'', sort:'best', hideUsed:false, loading:false, sizeSel:null, storeSel:null, ms:0 };
 let watch = JSON.parse(localStorage.getItem('dpf_watch')||'[]');
-const TRENDING = ["airpods pro","nintendo switch 2","levi's 501","air fryer","protein powder","running shoes","stanley tumbler","4k tv"];
+let recents = JSON.parse(localStorage.getItem('dpf_recents')||'[]');
+const TRENDING = ["airpods pro","toleriane cleanser","olipop","protein powder","stanley tumbler","air fryer","cerave moisturizer","running shoes"];
+const DICT = ["airpods pro 2","cerave moisturizing cream","la roche posay cleanser","toleriane purifying cleanser","tide pods","protein powder whey",
+  "olipop soda","stanley tumbler 40 oz","air fryer ninja","vitamin d3","electric toothbrush","laundry detergent","paper towels","dog food",
+  "nintendo switch 2","ipad 11th gen","kindle paperwhite","sony wh-1000xm5","dyson airwrap","levi's 501 jeans","nike air force 1",
+  "olaplex no 3","the ordinary niacinamide","supergoop sunscreen","liquid iv","athletic greens","creatine monohydrate","melatonin gummies",
+  "diapers size 4","wipes unscented","coffee pods","matcha powder","olive oil extra virgin","air purifier","robot vacuum","yoga mat"];
 
-function loadFromHash(){
-  const m = location.hash.match(/^#q=(.+)$/);
-  if(m){ const q = decodeURIComponent(m[1]); if(q!==state.q){ $('q').value=q; doSearch(true); } }
-}
-function quick(t){ $('q').value = t; doSearch(); }
-function toggleTheme(){
-  const t = document.body.dataset.theme==='dark' ? 'light':'dark';
-  document.body.dataset.theme = t; localStorage.setItem('dpf_theme', t);
-}
-function toast(msg){
-  const t=$('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200);
-}
-function goHome(){ location.hash=''; state.items=[]; state.q=''; $('q').value=''; $('results').innerHTML=''; $('curated').style.display=''; $('hero').style.display=''; }
-
-/* ---------- search ---------- */
+/* ---------- search flow ---------- */
 async function doSearch(fromHash){
   const q = $('q').value.trim();
   if(!q || state.loading) return;
+  closeSuggest();
   if(!fromHash) location.hash = 'q=' + encodeURIComponent(q);
   state.q=q; state.loading=true; state.sizeSel=null; state.storeSel=null; $('go').disabled=true;
-  $('hero').style.display='none'; $('curated').style.display='none';
-  $('results').innerHTML = toolbarHTML(true) + `<div class="grid">${'<div class="sk"><div class="b"></div><div class="l"></div><div class="l s"></div></div>'.repeat(8)}</div>`;
+  $('hero').style.display='none'; $('trend').style.display='none';
+  $('results').innerHTML = `<div class="skhero"></div>
+    <div class="loadmsg">Scanning stores & scoring deals…</div>
+    <div class="plist">${`<div class="skrow"><div class="skb" style="width:74px;height:74px"></div><div style="flex:1"><div class="skb" style="height:13px;margin-bottom:9px"></div><div class="skb" style="height:13px;width:55%"></div></div></div>`.repeat(6)}</div>`;
   const t0 = performance.now();
   try{
     const res = await fetch(WORKER_URL + '/search?q=' + encodeURIComponent(q));
@@ -329,326 +465,359 @@ async function doSearch(fromHash){
     if(data.error) throw new Error(data.error);
     state.items = data.results||[];
     state.ms = Math.round(performance.now()-t0);
+    recents = [q, ...recents.filter(r=>r!==q)].slice(0,6);
+    localStorage.setItem('dpf_recents', JSON.stringify(recents));
     renderResults();
   }catch(e){
-    $('results').innerHTML = `<div class="msg error">Search failed: ${esc(e.message)}. The worker may need a moment — try again.</div>`;
+    $('results').innerHTML = `<div class="msg error">Search hit a snag: ${esc(e.message)}. Give it a second and try again.</div>`;
   }
   state.loading=false; $('go').disabled=false;
 }
 
-function toolbarHTML(loading){
-  const n = state.items.length;
-  return `<div class="toolbar">
-    <span class="title">${loading?'Searching…':`Results for “${esc(state.q)}”`}</span>
-    <span class="count">${loading?'':(n+' items · '+(state.ms||0)+' ms')}</span>
-    <span class="spacer"></span>
-    <button class="ctl ${state.hideUsed?'on':''}" onclick="state.hideUsed=!state.hideUsed;renderResults()">${state.hideUsed?'✓ ':''}New only</button>
-    <select class="ctl" onchange="state.sort=this.value;renderResults()">
-      <option value="best" ${state.sort==='best'?'selected':''}>Best deal</option>
-      <option value="unit" ${state.sort==='unit'?'selected':''}>Best value per oz/ct</option>
-      <option value="low" ${state.sort==='low'?'selected':''}>Price: low → high</option>
-      <option value="high" ${state.sort==='high'?'selected':''}>Price: high → low</option>
-      <option value="rating" ${state.sort==='rating'?'selected':''}>Top rated</option>
-    </select>
-    <button class="ctl" onclick="shareSearch()">Share ↗</button>
-  </div>`;
+/* ---------- render: answer first ---------- */
+function pickBest(clusters, items){
+  if(!clusters.length) return null;
+  // the product the user most likely searched = biggest cluster, weighted by relevance position
+  const main = [...clusters].sort((a,b)=> (b.items.length - a.items.length) || (a.pos - b.pos))[0];
+  const cand = main.items.filter(x=>!x.cond);
+  return {cluster:main, item:(cand[0]||main.items[0])};
 }
-
-function sizeKey(s){ return s ? s.base+':'+Math.round(s.qty) : null; }
-
-let _chipSizes = [], _chipStores = [];
-function selSize(i){ const k=_chipSizes[i]; state.sizeSel = state.sizeSel===k?null:k; renderResults(); }
-function selStore(i){ const k=_chipStores[i]; state.storeSel = state.storeSel===k?null:k; renderResults(); }
-function chipsHTML(view){
-  // size chips (from parsed titles) + store chips
-  const sizes = new Map(), stores = new Map();
-  for(const v of view){
-    if(v.size){ const k=sizeKey(v.size); if(!sizes.has(k)) sizes.set(k,{label:v.size.label,n:0}); sizes.get(k).n++; }
-    const sk = v.x.store.split(' - ')[0].split(' – ')[0];
-    stores.set(sk, (stores.get(sk)||0)+1);
-  }
-  let html = '';
-  if(sizes.size>=2){
-    const top = [...sizes.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,7);
-    _chipSizes = top.map(([k])=>k);
-    html += `<div class="fchips"><span class="flabel">Size</span>` + top.map(([k,o],i)=>
-      `<button class="fchip ${state.sizeSel===k?'on':''}" onclick="selSize(${i})">${esc(o.label)} <span style="opacity:.6">(${o.n})</span></button>`).join('') + `</div>`;
-  }
-  if(stores.size>=3){
-    const top = [...stores.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
-    _chipStores = top.map(([k])=>k);
-    html += `<div class="fchips"><span class="flabel">Store</span>` + top.map(([k,n],i)=>
-      `<button class="fchip ${state.storeSel===k?'on':''}" onclick="selStore(${i})">${esc(k)} <span style="opacity:.6">(${n})</span></button>`).join('') + `</div>`;
-  }
-  return html;
-}
-
 function renderResults(){
-  // annotate every item once with parsed size + unit price
-  let view = state.items.map((x,i)=>{
-    if(x._size===undefined) x._size = parseSize(x.title);
-    return {x, i, size:x._size, up:unitPrice(x.price,x._size), eff:effOf(x)};
-  });
-  const all = view;
-  if(state.hideUsed) view = view.filter(v=>!v.x.cond);
-  if(state.sizeSel) view = view.filter(v=>sizeKey(v.size)===state.sizeSel);
-  if(state.storeSel) view = view.filter(v=>v.x.store.split(' - ')[0].split(' – ')[0]===state.storeSel);
-  if(state.sort==='best') view.sort((a,b)=>a.eff-b.eff);
-  if(state.sort==='unit') view.sort((a,b)=>(a.up?a.up.v:1e9)-(b.up?b.up.v:1e9));
-  if(state.sort==='low') view.sort((a,b)=>a.x.price-b.x.price);
-  if(state.sort==='high') view.sort((a,b)=>b.x.price-a.x.price);
-  if(state.sort==='rating') view.sort((a,b)=>(b.x.rating||0)-(a.x.rating||0) || (b.x.reviews||0)-(a.x.reviews||0));
-  // best unit value per base among displayed
-  const bestUnit = {};
-  for(const v of view) if(v.up && !v.x.cond){ const b=v.size.base; if(!bestUnit[b]||v.up.v<bestUnit[b]) bestUnit[b]=v.up.v; }
-  for(const v of view) v.bv = !!(v.up && !v.x.cond && Math.abs(v.up.v-bestUnit[v.size.base])<1e-9 && view.filter(o=>o.size&&o.size.base===v.size.base).length>1);
-  $('results').innerHTML = toolbarHTML(false) + chipsHTML(all) +
-    (view.length ? `<div class="grid">${view.map(cardHTML).join('')}</div>`
-                 : `<div class="msg">No results with these filters — tap an active chip to clear it.</div>`);
+  const clean = state.items.filter(x=>x.price>0);
+  state.clusters = clusterize(clean);
+  const bp = pickBest(state.clusters, clean);
+  let html = '';
+  if(bp){
+    const x = bp.item, c = bp.cluster;
+    const score = dealScore(x, c);
+    const sm = scoreMeta(score);
+    const worst = Math.max(...c.items.map(i=>i._eff));
+    const save = worst - x._eff;
+    const cb = cbRate(x.store);
+    const hint = couponsFor(x.store)[0];
+    html += `<div class="verdictwrap">
+      <div class="bestpick">
+        <div class="bp-img">${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:'<div style="font-size:52px">🛒</div>'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="bp-label"><span class="dot"></span> Best pick · ${esc(sm.w)}</div>
+          <h2>${esc(x.title)}</h2>
+          <div class="bp-meta">${x._size?esc(x._size.label)+' · ':''}${c.items.length>1?c.items.length+' sellers compared · ':''}${x.rating?'★ '+x.rating+(x.reviews?' ('+abbr(x.reviews)+')':''):''}</div>
+          <div class="bp-buyrow">
+            <div>
+              <span class="bp-price" id="bpprice">${fmt(x._eff)}</span>
+              ${x.oldPrice||x._eff<x.price-0.005?`<span class="bp-was"> ${fmt(x.oldPrice||x.price)}</span>`:''}
+            </div>
+            ${save>0.5?`<span class="bp-save">Save ${fmt(save)} vs priciest seller</span>`:''}
+          </div>
+          <div class="bp-buyrow">
+            ${x.link?`<a class="bp-cta" href="${esc(x.link)}" target="_blank" rel="noopener">Buy at ${esc(x.store.split(' - ')[0])} →</a>`:''}
+            ${c.items.length>1?`<span class="bp-alt" onclick="openCluster(${state.clusters.indexOf(c)})">see all ${c.items.length} sellers</span>`:''}
+          </div>
+          <div class="bp-detail">${fmt(x.price)} at ${esc(x.store)} − ~${cb}% cashback${x._up?` · ${upStr(x._up)}`:''}${hint?` · 🎟 ${esc(hint.hint)}`:''}</div>
+        </div>
+        <div class="ring" style="--p:${score};--c:${sm.c}"><b>${score}</b><span class="rl">deal score</span></div>
+      </div>
+    </div>`;
+    // runner-up picks
+    const used = new Set([bp.item]);
+    const pickDistinct = arr => { for(const x of arr){ if(!used.has(x)){ used.add(x); return x; } } return null; };
+    const valueP = pickDistinct(clean.filter(x=>x._up && !x.cond).sort((a,b)=>a._up.v-b._up.v));
+    const cheapP = pickDistinct(clean.filter(x=>!x.cond).sort((a,b)=>a._eff-b._eff));
+    const ratedP = pickDistinct(clean.filter(x=>(x.reviews||0)>200).sort((a,b)=>(b.rating||0)-(a.rating||0) || (b.reviews||0)-(a.reviews||0)));
+    const alts = [];
+    if(valueP) alts.push({ic:'💎',t:'Best value',d:`${valueP._size.label} · ${upStr(valueP._up)}`,p:fmt(valueP._eff),i:valueP._i});
+    if(cheapP) alts.push({ic:'🪙',t:'Cheapest overall',d:cheapP.title.slice(0,46)+'…',p:fmt(cheapP._eff),i:cheapP._i});
+    if(ratedP) alts.push({ic:'⭐',t:'Crowd favorite',d:`★ ${ratedP.rating} · ${abbr(ratedP.reviews)} reviews`,p:fmt(ratedP._eff),i:ratedP._i});
+    if(alts.length) html += `<div class="altpicks">${alts.map(a=>`
+      <div class="altpick" onclick="openItem(${a.i})">
+        <div class="ic">${a.ic}</div>
+        <div><div class="t">${a.t}</div><div class="d">${esc(a.d)}</div></div>
+        <div class="p">${a.p}</div>
+      </div>`).join('')}</div>`;
+  }
+  html += toolbarHTML() + chipsHTML() + clusterListHTML();
+  $('results').innerHTML = html;
+  const bpEl = $('bpprice');
+  if(bpEl && bp){ animatePrice(bpEl, bp.item._eff); }
 }
-
-function starsHTML(r, n){
-  if(!r) return '';
-  const full = Math.round(r);
-  return `<div class="stars">${'★'.repeat(full)}${'☆'.repeat(5-full)}<span>${r} ${n?'('+abbr(n)+')':''}</span></div>`;
+function animatePrice(el, to){
+  const t0 = performance.now(), dur = 550, from = to*0.55;
+  (function tick(t){
+    const p = Math.min(1,(t-t0)/dur), v = from + (to-from)*(1-Math.pow(1-p,3));
+    el.textContent = fmt(v);
+    if(p<1) requestAnimationFrame(tick);
+  })(t0);
 }
 const abbr = n => n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? (n/1e3).toFixed(n>=1e4?0:1)+'k' : n;
 
-function cardHTML(v){
-  const x = v.x, i = v.i;
-  const cb = cbRate(x.store), eff = v.eff;
-  const watched = watch.some(w=>w.title===x.title && w.store===x.store);
-  const hints = couponsFor(x.store);
-  return `<div class="card" onclick="openItem(${i})">
-    <div class="imgwrap">
-      ${x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy">`:'<div class="ph">🛒</div>'}
-      ${x.tag?`<div class="tagbadge">${esc(x.tag)}</div>`:''}
-      ${x.cond?`<div class="condbadge">${esc(x.cond)}</div>`:''}
-      ${v.bv?`<div class="valuebadge">BEST VALUE</div>`:''}
-      <button class="heart ${watched?'on':''}" onclick="event.stopPropagation();toggleWatch(${i},this)">${watched?'♥':'♡'}</button>
-    </div>
-    <div class="cbody">
-      <div class="storeline">${esc(x.store)}</div>
-      <h3>${esc(x.title)}</h3>
-      ${starsHTML(x.rating,x.reviews)}
-      <div class="priceline">
-        <span class="eff">${fmt(eff)}</span>
-        ${x.oldPrice?`<span class="strike">${fmt(x.oldPrice)}</span>`:(eff<x.price-0.005?`<span class="strike">${fmt(x.price)}</span>`:'')}
-      </div>
-      ${v.size?`<div class="unit">${esc(v.size.label)}${v.up?` · <b>${upStr(v.up)}</b>`:''}</div>`:''}
-      <div class="cbnote">after ~${cb}% cashback</div>
-      ${hints.length?`<div class="couponhint">🎟 ${esc(hints[0].hint)}</div>`:''}
-      ${x.delivery?`<div class="deliv">${esc(x.delivery)}</div>`:''}
-    </div>
+function toolbarHTML(){
+  return `<div class="toolbar">
+    <span class="title">All matches</span>
+    <span class="count">${state.items.length} offers · ${state.clusters.length} products · ${state.ms} ms</span>
+    <span style="flex:1"></span>
+    <button class="ctl ${state.hideUsed?'on':''}" onclick="state.hideUsed=!state.hideUsed;renderList()">${state.hideUsed?'✓ ':''}New only</button>
+    <select class="ctl" onchange="state.sort=this.value;renderList()">
+      <option value="best" ${state.sort==='best'?'selected':''}>Best deal</option>
+      <option value="unit" ${state.sort==='unit'?'selected':''}>Best value /oz·ct</option>
+      <option value="low" ${state.sort==='low'?'selected':''}>Price: low → high</option>
+      <option value="rating" ${state.sort==='rating'?'selected':''}>Top rated</option>
+    </select>
+    <button class="ctl" onclick="shareSearch()">Share</button>
   </div>`;
 }
+let _chipSizes=[], _chipStores=[];
+function selSize(i){ const k=_chipSizes[i]; state.sizeSel = state.sizeSel===k?null:k; renderList(); }
+function selStore(i){ const k=_chipStores[i]; state.storeSel = state.storeSel===k?null:k; renderList(); }
+function chipsHTML(){
+  const sizes=new Map(), stores=new Map();
+  for(const c of state.clusters){
+    if(c.sk && c.best._size){ if(!sizes.has(c.sk)) sizes.set(c.sk,{label:c.best._size.label,n:0}); sizes.get(c.sk).n+=c.items.length; }
+    for(const x of c.items){ const s=x.store.split(' - ')[0].split(' – ')[0]; stores.set(s,(stores.get(s)||0)+1); }
+  }
+  let html='';
+  if(sizes.size>=2){
+    const top=[...sizes.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,7);
+    _chipSizes = top.map(([k])=>k);
+    html+=`<div class="fchips"><span class="flabel">Size</span>`+top.map(([k,o],i)=>
+      `<button class="fchip ${state.sizeSel===k?'on':''}" onclick="selSize(${i})">${esc(o.label)}</button>`).join('')+`</div>`;
+  }
+  if(stores.size>=3){
+    const top=[...stores.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+    _chipStores = top.map(([k])=>k);
+    html+=`<div class="fchips"><span class="flabel">Store</span>`+top.map(([k,n],i)=>
+      `<button class="fchip ${state.storeSel===k?'on':''}" onclick="selStore(${i})">${esc(k)}</button>`).join('')+`</div>`;
+  }
+  return `<div id="chipzone">${html}</div>`;
+}
+function clusterListHTML(){
+  let cl = [...state.clusters];
+  if(state.sizeSel) cl = cl.filter(c=>c.sk===state.sizeSel);
+  if(state.storeSel) cl = cl.map(c=>({...c, items:c.items.filter(x=>x.store.split(' - ')[0].split(' – ')[0]===state.storeSel)})).filter(c=>c.items.length);
+  if(state.hideUsed) cl = cl.map(c=>({...c, items:c.items.filter(x=>!x.cond)})).filter(c=>c.items.length);
+  for(const c of cl) c.best = c.items[0];
+  if(state.sort==='best') cl.sort((a,b)=>a.best._eff-b.best._eff);
+  if(state.sort==='unit') cl.sort((a,b)=>(a.best._up?a.best._up.v:1e9)-(b.best._up?b.best._up.v:1e9));
+  if(state.sort==='low') cl.sort((a,b)=>a.best.price-b.best.price);
+  if(state.sort==='rating') cl.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  // best unit value badge
+  let bestUnit={};
+  for(const c of cl){ const u=c.best._up; if(u && !c.best.cond){ const b=c.best._size.base; if(!bestUnit[b]||u.v<bestUnit[b].v) bestUnit[b]={v:u.v,c}; } }
+  const bv = new Set(Object.values(bestUnit).map(o=>o.c));
+  if(!cl.length) return `<div class="msg">Nothing matches these filters — tap a highlighted chip to clear it.</div>`;
+  return `<div class="plist" id="plist">${cl.map(c=>{
+    const x=c.best, ci=state.clusters.indexOf(c);
+    const score=dealScore(x,c), sm=scoreMeta(score);
+    return `<div class="prow" onclick="openCluster(${ci})">
+      ${bv.has(c)&&cl.length>2?`<div class="valuetag">💎 BEST VALUE</div>`:''}
+      <div class="pimg">${c.thumb?`<img src="${esc(c.thumb)}" alt="" loading="lazy">`:'<div class="ph">🛒</div>'}</div>
+      <div class="mid">
+        <h3>${esc(x.title)}</h3>
+        <div class="meta">
+          ${x._size?`<span class="sizechip">${esc(x._size.label)}</span>`:''}
+          ${x.cond?`<span class="condchip">${esc(x.cond)}</span>`:''}
+          ${c.rating?`<span class="stars">${'★'.repeat(Math.round(c.rating))}<span>${c.rating}${c.reviews?' · '+abbr(c.reviews):''}</span></span>`:''}
+        </div>
+        <div class="logostrip">${c.items.slice(0,4).map(s=>logoHTML(s.store,'slogo')).join('')}
+          <span class="morelogos">${c.items.length>1?c.items.length+' sellers':esc(x.store.split(' - ')[0])}</span></div>
+      </div>
+      <div class="right">
+        <div class="from">${c.items.length>1?'from':''}</div>
+        <div class="pr">${fmt(x._eff)}</div>
+        ${x._up?`<div class="un">${upStr(x._up)}</div>`:''}
+        <div class="scorepill" style="background:${sm.c}22;color:${sm.c}">${sm.e} ${score}</div>
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function renderList(){
+  // re-render toolbar + chips + list only (keep best pick)
+  const tb = document.querySelector('.toolbar');
+  if(!tb) return renderResults();
+  let n = tb.nextElementSibling; // chipzone
+  const chipEl = n; const listEl = chipEl.nextElementSibling;
+  tb.outerHTML = toolbarHTML();
+  chipEl.outerHTML = chipsHTML();
+  listEl.outerHTML = clusterListHTML();
+}
 
-/* ---------- item sheet: seller comparison ---------- */
-async function openItem(i){
-  const x = state.items[i];
-  if(!x) return;
-  openSheet(`
-    <div class="top">
-      ${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:''}
-      <div><h2>${esc(x.title)}</h2><div class="sub">Comparing sellers…</div></div>
-      <button class="xbtn" onclick="closeSheet()">✕</button>
-    </div>
-    <div class="grid" style="margin-top:18px">${'<div class="sk"><div class="l"></div><div class="l s"></div></div>'.repeat(3)}</div>`);
-  let sellers = [];
+/* ---------- cluster sheet: sellers for one product ---------- */
+function priceBarHTML(items, cur){
+  const effs = items.map(x=>x._eff), lo=Math.min(...effs), hi=Math.max(...effs);
+  if(hi-lo<0.01) return '';
+  const pos = v => ((v-lo)/(hi-lo)*100).toFixed(1);
+  return `<div class="pricebar">
+    ${items.map(x=>`<div class="pb-dot" style="left:${pos(x._eff)}%;${x===cur?'':'opacity:.35;width:11px;height:11px'}"></div>`).join('')}
+    <div class="pb-lab" style="left:0">${fmt(lo)}</div>
+    <div class="pb-lab" style="left:100%">${fmt(hi)}</div>
+  </div>`;
+}
+async function openCluster(ci){
+  const c = state.clusters[ci];
+  if(!c) return;
+  const x = c.best;
+  renderClusterSheet(c, null);
+  // enrich with per-listing sellers when available
   if(x.id){
     try{
       const res = await fetch(WORKER_URL + '/product?id=' + encodeURIComponent(x.id));
       const data = await res.json();
-      if(!data.error) sellers = data.sellers||[];
+      if(!data.error && (data.sellers||[]).length) renderClusterSheet(c, data.sellers);
     }catch(e){}
   }
-  if(!sellers.length) sellers = [{store:x.store, price:x.price, ship:0, total:x.price, link:x.link}];
-  const rows = sellers.map(s=>{
-    const cb = cbRate(s.store);
-    const paid = (s.total||s.price+ (s.ship||0));
-    return {...s, cb, paid, eff: paid*(1-cb/100)};
-  }).sort((a,b)=>a.eff-b.eff);
-  const best = rows[0], worst = rows[rows.length-1];
-  const save = worst.eff - best.eff;
+}
+function renderClusterSheet(c, extraSellers){
+  const x = c.best;
+  // merge cluster items + extra sellers into one ranked list
+  let rows = c.items.map(it=>({store:it.store, price:it.price, ship:0, link:it.link, eff:it._eff, cb:cbRate(it.store), src:'listing', item:it}));
+  if(extraSellers){
+    for(const s of extraSellers){
+      const cb = cbRate(s.store);
+      const paid = s.total || (s.price + (s.ship||0));
+      if(!rows.some(r=>r.store.toLowerCase().slice(0,8)===String(s.store).toLowerCase().slice(0,8) && Math.abs(r.price-s.price)<0.5))
+        rows.push({store:s.store, price:s.price, ship:s.ship||0, link:s.link, eff:paid*(1-cb/100), cb, src:'seller'});
+    }
+  }
+  rows.sort((a,b)=>a.eff-b.eff);
+  const save = rows[rows.length-1].eff - rows[0].eff;
+  const watched = watch.some(w=>w.title===x.title);
   openSheet(`
     <div class="top">
-      ${x.thumb?`<img src="${esc(x.thumb)}" alt="">`:''}
-      <div>
+      <div class="simg">${c.thumb?`<img src="${esc(c.thumb)}" alt="">`:'🛒'}</div>
+      <div style="flex:1;min-width:0">
         <h2>${esc(x.title)}</h2>
-        <div class="sub">${rows.length} seller${rows.length>1?'s':''} · live pricing ${x.rating?'· ★ '+x.rating:''}</div>
+        <div class="sub">${x._size?esc(x._size.label)+' · ':''}${rows.length} seller${rows.length>1?'s':''}${c.rating?' · ★ '+c.rating:''}${extraSellers?'':x.id?' · <span style="opacity:.7">loading more sellers…</span>':''}</div>
       </div>
+      <button class="wheart ${watched?'on':''}" onclick="toggleWatchTitle('${esc(x.title).replace(/'/g,"\\'")}',this)">${watched?'♥':'♡'}</button>
       <button class="xbtn" onclick="closeSheet()">✕</button>
     </div>
-    ${save>0.01?`<div class="bestbanner">💰 Buying from ${esc(best.store)} saves you ${fmt(save)} vs. the priciest seller</div>`:'<div style="height:16px"></div>'}
-    ${rows.map((s,idx)=>`
+    ${priceBarHTML(rows.map(r=>({_eff:r.eff})), {_eff:rows[0].eff})}
+    ${save>0.5?`<div class="msg" style="border-color:color-mix(in srgb,var(--brand) 40%,var(--line));color:var(--brand);font-weight:600">💰 Choosing the right seller saves you ${fmt(save)}</div>`:''}
+    ${rows.map((r,idx)=>`
       <div class="seller ${idx===0?'best':''}">
-        <div>
-          <div class="sname">${esc(s.store)}</div>
-          <div class="sdetail">${fmt(s.price)}${s.ship?` + ${fmt(s.ship)} ship`:' · free ship'}${s.tax?` + ${fmt(s.tax)} tax`:''} · ~${s.cb}% cashback</div>
+        ${logoHTML(r.store,'slg')}
+        <div style="min-width:0">
+          <div class="sname">${esc(r.store.split(' - ')[0])}${idx===0?'<span class="bestflag">BEST</span>':''}</div>
+          <div class="sdetail">${fmt(r.price)}${r.ship?` + ${fmt(r.ship)} ship`:' · free ship'} · ~${r.cb}% cashback</div>
         </div>
-        <div class="sright">
-          <div class="seff">${fmt(s.eff)}</div>
-          <div class="stot">effective</div>
-        </div>
-        ${s.link?`<a class="buy" href="${esc(s.link)}" target="_blank" rel="noopener">Buy →</a>`:''}
+        <div class="sright"><div class="seff">${fmt(r.eff)}</div><div class="stot">effective</div></div>
+        ${r.link?`<a class="buy" href="${esc(r.link)}" target="_blank" rel="noopener">Buy →</a>`:''}
       </div>`).join('')}
     ${couponBlock(rows)}
     ${deliveryBlock(x)}
-    <div class="finequote">Effective price = listed price + shipping − estimated cashback (typical portal/card rates). Tax varies by state. Coupon offers are typical patterns — check the store's app before checkout.</div>`);
+    <div class="finequote">Effective price = price + shipping − estimated cashback (typical portal/card rates). Tax varies by state. Coupon offers are typical patterns — check the store's app at checkout.</div>`);
 }
-
+function openItem(i){
+  const x = state.items[i];
+  if(!x) return;
+  const c = state.clusters.find(c=>c.items.includes(x)) || {items:[x], best:x, thumb:x.thumb, rating:x.rating, sk:null};
+  openCluster(state.clusters.indexOf(c) >= 0 ? state.clusters.indexOf(c) : 0);
+}
 function couponBlock(rows){
-  const seen = new Set(), hints = [];
-  for(const s of rows){ for(const h of couponsFor(s.store)){ const k=h.store+h.hint; if(!seen.has(k)){ seen.add(k); hints.push(h); } } }
+  const seen=new Set(), hints=[];
+  for(const r of rows){ for(const h of couponsFor(r.store)){ const k=h.store.split(' ')[0]+h.hint; if(!seen.has(k)){ seen.add(k); hints.push(h); } } }
   if(!hints.length) return '';
   return `<div class="sechead" style="margin:24px 0 10px">Stack more savings</div>
     <div class="tips">${hints.slice(0,6).map(h=>`<div class="tiprow">🎟<span><b>${esc(h.store.split(' - ')[0])}:</b> ${esc(h.hint)}</span></div>`).join('')}</div>`;
 }
-
 function deliveryBlock(x){
   const q = x.title.split(/[,(]/)[0].trim();
   return `<div class="sechead" style="margin:24px 0 10px">Need it today? Delivery apps</div>
     ${DELIVERY.map(d=>`
       <div class="dcard">
         <div class="dlogo">${d.icon}</div>
-        <div>
+        <div style="min-width:0">
           <div class="dname">${d.name}</div>
           <div class="dnote">${d.note}</div>
           <div class="promotag">${d.promo}</div>
         </div>
-        <a class="buy" style="margin-left:auto" href="${d.url(q)}" target="_blank" rel="noopener">Check price →</a>
+        <a class="buy" style="margin-left:auto" href="${d.url(q)}" target="_blank" rel="noopener">Check →</a>
       </div>`).join('')}
-    <div class="finequote">Heads up: delivery apps typically price items ~10–15% above in-store, before fees — the promos above can flip the math, so compare the final total.</div>`;
+    <div class="finequote">Delivery apps typically price ~10–15% above in-store before fees — their promos can flip the math, so compare final totals.</div>`;
 }
 
 /* ---------- watchlist ---------- */
-function toggleWatch(i, btn){
-  const x = state.items[i];
-  const key = w => w.title===x.title && w.store===x.store;
-  if(watch.some(key)){ watch = watch.filter(w=>!key(w)); btn.classList.remove('on'); btn.textContent='♡'; toast('Removed from watchlist'); }
-  else { watch.push({title:x.title, store:x.store, price:x.price, thumb:x.thumb, id:x.id, q:state.q, at:Date.now()}); btn.classList.add('on'); btn.textContent='♥'; toast('Saved to watchlist'); }
+function toggleWatchTitle(title, btn){
+  const i = watch.findIndex(w=>w.title===title);
+  if(i>=0){ watch.splice(i,1); btn.classList.remove('on'); btn.textContent='♡'; toast('Removed from watchlist'); }
+  else{
+    const x = state.items.find(it=>it.title===title) || {title};
+    watch.push({title, store:x.store, price:x.price, thumb:x.thumb, q:state.q, at:Date.now()});
+    btn.classList.add('on'); btn.textContent='♥'; toast('Watching — search again anytime to re-check');
+  }
   localStorage.setItem('dpf_watch', JSON.stringify(watch));
   updateWatchCount();
 }
 function updateWatchCount(){ $('wcount').textContent = watch.length; }
 function showWatchlist(){
   if(!watch.length) return openSheet(`
-    <div class="top"><div><h2>Your watchlist is empty</h2><div class="sub">Tap ♡ on any product to track it here.</div></div>
+    <div class="top"><div style="flex:1"><h2>Your watchlist is empty</h2><div class="sub">Tap ♡ on any product sheet to track it here.</div></div>
     <button class="xbtn" onclick="closeSheet()">✕</button></div>`);
   openSheet(`
-    <div class="top"><div><h2>Watchlist</h2><div class="sub">${watch.length} saved item${watch.length>1?'s':''}</div></div>
+    <div class="top"><div style="flex:1"><h2>Watchlist</h2><div class="sub">${watch.length} saved</div></div>
     <button class="xbtn" onclick="closeSheet()">✕</button></div>
     <div style="height:14px"></div>
     ${watch.map((w,i)=>`
       <div class="seller">
-        ${w.thumb?`<img src="${esc(w.thumb)}" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:9px" alt="">`:''}
-        <div>
-          <div class="sname" style="font-size:14px">${esc(w.title)}</div>
-          <div class="sdetail">${esc(w.store)} · saved at ${fmt(w.price)}</div>
+        <div class="slg">${w.thumb?`<img src="${esc(w.thumb)}" alt="">`:'🛒'}</div>
+        <div style="min-width:0">
+          <div class="sname" style="font-size:13.5px">${esc(w.title)}</div>
+          <div class="sdetail">${esc(w.store||'')} · saved at ${w.price?fmt(w.price):'—'}</div>
         </div>
-        <div class="sright">
-          <button class="ctl" onclick="closeSheet();quick('${esc(w.q||w.title).replace(/'/g,"\\'")}')">Re-check ↻</button>
-          <button class="ctl" style="margin-left:6px" onclick="removeWatch(${i})">✕</button>
+        <div class="sright" style="display:flex;gap:6px">
+          <button class="ctl" onclick="closeSheet();$('q').value='${esc(w.q||w.title).replace(/'/g,"\\'")}';doSearch()">Re-check</button>
+          <button class="ctl" onclick="removeWatch(${i})">✕</button>
         </div>
       </div>`).join('')}`);
 }
 function removeWatch(i){ watch.splice(i,1); localStorage.setItem('dpf_watch', JSON.stringify(watch)); updateWatchCount(); showWatchlist(); }
 
-/* ---------- share ---------- */
+/* ---------- suggest ---------- */
+function openSuggest(){
+  const v = $('q').value.trim().toLowerCase();
+  const rec = recents.filter(r=>!v||r.toLowerCase().includes(v)).slice(0,3).map(r=>({t:r,k:'recent'}));
+  const dic = v ? DICT.filter(d=>d.includes(v) && !rec.some(r=>r.t===d)).slice(0,5).map(d=>({t:d,k:'suggested'})) : [];
+  const list = [...rec,...dic];
+  const el = $('suggest');
+  if(!list.length){ el.classList.remove('open'); return; }
+  el.innerHTML = list.map(s=>`<div class="sitem" onmousedown="event.preventDefault();$('q').value='${esc(s.t).replace(/'/g,"\\'")}';doSearch()">
+    ${s.k==='recent'?'🕘':'🔎'} ${esc(s.t)} <span class="tagtxt">${s.k}</span></div>`).join('');
+  el.classList.add('open');
+}
+function closeSuggest(){ $('suggest').classList.remove('open'); }
+
+/* ---------- misc ---------- */
 async function shareSearch(){
   const url = location.origin + location.pathname + '#q=' + encodeURIComponent(state.q);
-  try{ await navigator.clipboard.writeText(url); toast('Link copied — share this search'); }
+  try{ await navigator.clipboard.writeText(url); toast('Link copied — send this search to anyone'); }
   catch(e){ prompt('Copy this link:', url); }
 }
-
-/* ---------- sheet helpers ---------- */
-function openSheet(html){ $('sheet').innerHTML = html; $('overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function toggleTheme(){
+  const t = document.body.dataset.theme==='dark'?'light':'dark';
+  document.body.dataset.theme=t; localStorage.setItem('dpf_theme',t);
+}
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function goHome(){ location.hash=''; state.items=[]; state.clusters=[]; state.q=''; $('q').value='';
+  $('results').innerHTML=''; $('hero').style.display=''; $('trend').style.display=''; }
+function openSheet(html){ $('sheet').innerHTML=html; $('overlay').classList.add('open'); document.body.style.overflow='hidden'; }
 function closeSheet(){ $('overlay').classList.remove('open'); document.body.style.overflow=''; }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); });
+function loadFromHash(){
+  const m = location.hash.match(/^#q=(.+)$/);
+  if(m){ const q=decodeURIComponent(m[1]); if(q!==state.q){ $('q').value=q; doSearch(true); } }
+}
+function quick(t){ $('q').value=t; doSearch(); }
 
-/* ---------- curated coupon stacks (demo of the stacking engine) ---------- */
-const CURATED = [
- {name:"Apple AirPods Pro 2", emoji:"🎧", offers:[
-   {store:"Walmart", price:189.00, ship:0, coupons:[{t:"f",v:10,l:"App-only promo",c:"SAVE10",s:1}], cb:2, cbs:"Cashback portal"},
-   {store:"Amazon", price:199.00, ship:0, coupons:[], cb:1, cbs:"Card offer"},
-   {store:"Best Buy", price:199.99, ship:0, coupons:[{t:"p",v:5,l:"Member coupon",c:"MYBBY5",s:0}], cb:1.5, cbs:"Cashback portal"},
-   {store:"Target", price:194.99, ship:0, coupons:[{t:"p",v:5,l:"RedCard 5% off",s:1}], cb:1, cbs:"Circle offer"}]},
- {name:"Tide Pods (81 ct)", emoji:"🧺", offers:[
-   {store:"Walmart", price:25.97, ship:0, coupons:[{t:"f",v:2,l:"Mfr coupon",s:1}], cb:4, cbs:"Receipt app"},
-   {store:"Amazon", price:26.24, ship:0, coupons:[{t:"f",v:3,l:"Clip coupon",s:1},{t:"p",v:5,l:"Subscribe & Save",s:1}], cb:1, cbs:"Card offer"},
-   {store:"Kroger", price:27.99, ship:0, coupons:[{t:"f",v:3,l:"Digital coupon",s:1},{t:"f",v:2,l:"Cashback app",s:1}], cb:3, cbs:"Receipt app"},
-   {store:"Costco", price:28.99, ship:0, coupons:[{t:"f",v:5.5,l:"Member savings",s:1}], cb:2, cbs:"Executive 2%"}]},
- {name:"Levi's 501 Original Jeans", emoji:"👖", offers:[
-   {store:"Nordstrom Rack", price:39.97, ship:5.95, coupons:[], cb:3, cbs:"Cashback portal"},
-   {store:"Levi's.com", price:69.50, ship:0, coupons:[{t:"p",v:30,l:"Sitewide sale",c:"SUMMER30",s:0},{t:"p",v:20,l:"Email signup",c:"WELCOME20",s:0}], cb:8, cbs:"Cashback portal"},
-   {store:"Amazon", price:59.99, ship:0, coupons:[], cb:1, cbs:"Card offer"},
-   {store:"Macy's", price:69.50, ship:0, coupons:[{t:"p",v:25,l:"Friends & Family",c:"FRIEND",s:0}], cb:5, cbs:"Cashback portal"}]},
- {name:"Nike Air Force 1 '07", emoji:"👟", offers:[
-   {store:"Nike.com", price:115.00, ship:0, coupons:[{t:"p",v:20,l:"Member promo",c:"MEMBER20",s:0}], cb:6, cbs:"Cashback portal"},
-   {store:"Amazon", price:108.00, ship:0, coupons:[], cb:1, cbs:"Card offer"},
-   {store:"Foot Locker", price:115.00, ship:0, coupons:[{t:"f",v:15,l:"FLX reward",s:1}], cb:4, cbs:"Cashback portal"}]},
-];
-function priceCurated(o){
-  const stack = o.coupons.filter(c=>c.s), excl = o.coupons.filter(c=>!c.s);
-  const combos = [stack, ...excl.map(c=>[c])]; if(!combos.length) combos.push([]);
-  let best=null;
-  for(const set of combos){
-    let sub=o.price; const applied=[];
-    for(const c of set.filter(c=>c.t==='p')){ const d=sub*c.v/100; sub-=d; applied.push({c,amt:d}); }
-    for(const c of set.filter(c=>c.t==='f')){ const d=Math.min(c.v,sub); sub-=d; applied.push({c,amt:d}); }
-    const paid=sub+o.ship, cb=paid*o.cb/100, eff=paid-cb;
-    if(!best||eff<best.eff) best={eff,paid,cb,applied};
-  }
-  return best;
-}
-function renderCurated(){
-  $('curgrid').innerHTML = CURATED.map((p,pi)=>{
-    const rows = p.offers.map(o=>({o,r:priceCurated(o)})).sort((a,b)=>a.r.eff-b.r.eff);
-    const best = rows[0], worst = Math.max(...rows.map(x=>x.o.price+x.o.ship));
-    return `<div class="card" onclick="openCurated(${pi})">
-      <div class="imgwrap" style="background:var(--card2)"><div class="ph">${p.emoji}</div></div>
-      <div class="cbody">
-        <div class="storeline">best at ${esc(best.o.store)}</div>
-        <h3>${esc(p.name)}</h3>
-        <div class="priceline"><span class="eff">${fmt(best.r.eff)}</span><span class="strike">${fmt(worst)}</span></div>
-        <div class="cbnote">coupon stack saves ${fmt(worst-best.r.eff)}</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-function openCurated(pi){
-  const p = CURATED[pi];
-  const rows = p.offers.map(o=>({o,r:priceCurated(o)})).sort((a,b)=>a.r.eff-b.r.eff);
-  openSheet(`
-    <div class="top">
-      <div style="font-size:52px;line-height:1">${p.emoji}</div>
-      <div><h2>${esc(p.name)}</h2><div class="sub">demo of the offer-stacking engine · ${rows.length} stores</div></div>
-      <button class="xbtn" onclick="closeSheet()">✕</button>
-    </div>
-    <div style="height:14px"></div>
-    ${rows.map((x,idx)=>{
-      const {o,r}=x; const gross=o.price+o.ship;
-      return `<div class="seller ${idx===0?'best':''}" style="flex-direction:column;align-items:stretch">
-        <div style="display:flex;align-items:center;width:100%">
-          <div><div class="sname">${esc(o.store)}</div><div class="sdetail">${o.ship?fmt(o.ship)+' shipping':'free shipping'}</div></div>
-          <div class="sright"><div class="seff">${fmt(r.eff)}</div>${gross-r.eff>0.01?`<div class="stot"><s>${fmt(gross)}</s> save ${fmt(gross-r.eff)}</div>`:''}</div>
-        </div>
-        <div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:8px">
-          <div class="stackrow"><span>List price</span><b>${fmt(o.price)}</b></div>
-          ${o.ship?`<div class="stackrow"><span>Shipping</span><b>+${fmt(o.ship)}</b></div>`:''}
-          ${r.applied.map(a=>`<div class="stackrow"><span>${esc(a.c.l)}${a.c.c?`<span class="code">${a.c.c}</span>`:''}</span><span class="neg">−${fmt(a.amt)}</span></div>`).join('')}
-          ${r.cb>0.004?`<div class="stackrow"><span>${esc(o.cbs)} (${o.cb}% back)</span><span class="neg">−${fmt(r.cb)}</span></div>`:''}
-        </div>
-      </div>`;}).join('')}
-    <div class="finequote">Stackable offers combine; exclusive codes apply alone — the engine picks whichever combination is cheapest.</div>`);
-}
-
-/* ---------- boot (must run last, after all declarations) ---------- */
+/* ---------- boot (runs last) ---------- */
 const savedTheme = localStorage.getItem('dpf_theme');
 if(savedTheme) document.body.dataset.theme = savedTheme;
 $('trend').innerHTML = TRENDING.map(t=>`<button class="tchip" onclick="quick('${t}')">${t}</button>`).join('');
-renderCurated(); updateWatchCount();
-$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+updateWatchCount();
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); if(e.key==='Escape') closeSuggest(); });
+$('q').addEventListener('input', openSuggest);
+$('q').addEventListener('focus', openSuggest);
+$('q').addEventListener('blur', ()=>setTimeout(closeSuggest,150));
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeSheet();
+  if(e.key==='/' && document.activeElement!==$('q')){ e.preventDefault(); $('q').focus(); }
+});
 window.addEventListener('hashchange', loadFromHash);
 loadFromHash();
 </script>
