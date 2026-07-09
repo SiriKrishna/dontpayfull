@@ -143,6 +143,23 @@
   .stackrow .neg{color:var(--brand);font-weight:700}
   .code{background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed var(--accent);color:var(--accent);
     font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px}
+  .valuebadge{position:absolute;bottom:10px;right:10px;background:var(--grad);color:#04211a;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+  .unit{font-size:12px;color:var(--muted)}
+  .unit b{color:var(--ink);font-weight:700}
+  .couponhint{font-size:11.5px;color:var(--accent)}
+  .fchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+  .fchip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;cursor:pointer;transition:all .15s}
+  .fchip:hover{color:var(--ink)}
+  .fchip.on{border-color:var(--brand);color:var(--brand);font-weight:700;background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+  .flabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:2px}
+  .dcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .dlogo{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--card2);flex:none}
+  .dcard .dname{font-weight:700;font-size:14.5px}
+  .dcard .dnote{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .promotag{display:inline-block;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:11px;font-weight:700;border-radius:7px;padding:2px 8px;margin-top:5px}
+  .tips{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px 10px;margin-top:4px}
+  .tips .tiprow{display:flex;gap:9px;font-size:13px;color:var(--muted);padding:6px 0;line-height:1.5}
+  .tips .tiprow b{color:var(--ink)}
   footer{position:relative;z-index:1;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;
     text-align:center;padding:22px;line-height:1.6}
   .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);z-index:99;
@@ -214,8 +231,71 @@ function cbRate(store){
 }
 const effOf = x => x.price * (1 - cbRate(x.store)/100);
 
+/* ---------- size parsing & unit price ---------- */
+const UNITS = {"fl oz":{b:"ml",f:29.5735},"floz":{b:"ml",f:29.5735},"ml":{b:"ml",f:1},
+  "l":{b:"ml",f:1000},"liter":{b:"ml",f:1000},"liters":{b:"ml",f:1000},
+  "oz":{b:"g",f:28.3495},"lb":{b:"g",f:453.592},"lbs":{b:"g",f:453.592},"kg":{b:"g",f:1000},"g":{b:"g",f:1},
+  "ct":{b:"ct",f:1},"count":{b:"ct",f:1},"pods":{b:"ct",f:1},"capsules":{b:"ct",f:1},"tablets":{b:"ct",f:1},"wipes":{b:"ct",f:1}};
+function parseSize(title){
+  const t = String(title||'').toLowerCase().replace(/,/g,'');
+  const re = /(\d+(?:\.\d+)?)\s*-?\s*(fl\s*\.?\s*oz|floz|ml|liters?|lbs?|kg|oz|ct|count|pods|capsules|tablets|wipes|g\b|l\b)/g;
+  let m, best=null;
+  while((m=re.exec(t))){
+    const uRaw = m[2].replace(/[\s.]/g,'');
+    const u = uRaw==='floz' ? 'fl oz' : uRaw;
+    const conv = UNITS[u]; if(!conv) continue;
+    const pri = conv.b==='ml'?3:conv.b==='g'?2:1;
+    if(!best || pri>best.pri) best = {qty:parseFloat(m[1])*conv.f, base:conv.b, label:m[1]+' '+u, pri};
+  }
+  let mult = 1;
+  const pm = t.match(/pack of\s*(\d+)|(\d+)\s*[-\s]?pack\b|(\d+)\s*[x×]\s*\d/);
+  if(pm) mult = parseInt(pm[1]||pm[2]||pm[3])||1;
+  if(best && mult>1){ best.qty*=mult; best.label = mult+'× '+best.label; }
+  if(!best && mult>1) best = {qty:mult, base:'ct', label:mult+'-pack', pri:1};
+  return best;
+}
+function unitPrice(price, s){
+  if(!s || !s.qty) return null;
+  if(s.base==='ml') return {v:price/(s.qty/29.5735), u:'/fl oz'};
+  if(s.base==='g')  return {v:price/(s.qty/28.3495), u:'/oz'};
+  return {v:price/s.qty, u:'/ct'};
+}
+const upStr = up => up ? (up.v<1 ? '$'+up.v.toFixed(2) : '$'+up.v.toFixed(2)) + up.u : '';
+
+/* ---------- coupon intelligence (typical offers by store) ---------- */
+const COUPON_HINTS = {
+  "ulta":["Ulta Rewards members get rotating 20% off coupons","$3.50 off $15 offers are common"],
+  "sephora":["Beauty Insider seasonal 10–20% sale events"],
+  "walgreens":["15–25% off promo codes run most weeks","myWalgreens: extra rewards on beauty/personal care"],
+  "cvs":["20–30% off pickup codes in the CVS app","ExtraBucks rewards on health & beauty"],
+  "target":["RedCard takes an extra 5% off","Target Circle often has personal-care offers"],
+  "walmart":["Check for rollback pricing","Walmart+ gets free shipping, no minimum"],
+  "amazon":["Look for a clip-coupon on the listing","Subscribe & Save takes 5–15% off"],
+  "costco":["Member-only instant savings booklets"],
+  "sam's club":["Instant Savings for members"],
+  "kroger":["Digital coupons stack with weekly sales"],
+  "la roche-posay":["Brand site: 15% off first order with email signup"],
+  "dermstore":["Frequent 15–20% off codes for new customers"],
+  "lookfantastic":["Almost always running 15–25% off codes"],
+};
+function couponsFor(store){
+  const s = String(store||'').toLowerCase(); const out=[];
+  for(const k in COUPON_HINTS) if(s.includes(k)) out.push(...COUPON_HINTS[k].map(h=>({store, hint:h})));
+  return out;
+}
+
+/* ---------- delivery apps ---------- */
+const DELIVERY = [
+  {name:"Instacart", icon:"🥕", url:q=>"https://www.instacart.com/store/s?k="+encodeURIComponent(q),
+   note:"Delivers from Costco, Target, CVS, grocery & beauty stores", promo:"Typical: $10 off first order · free delivery on $35+"},
+  {name:"DoorDash", icon:"🛵", url:q=>"https://www.doordash.com/search/store/"+encodeURIComponent(q),
+   note:"CVS, Walgreens & grocery via DashMart", promo:"Typical: 25–40% off select stores rotates · DashPass free delivery"},
+  {name:"Uber Eats", icon:"🛍️", url:q=>"https://www.ubereats.com/search?q="+encodeURIComponent(q),
+   note:"Drugstores, convenience & grocery", promo:"Typical: $ off promos in app · Uber One free delivery"},
+];
+
 /* ---------- state ---------- */
-let state = { items:[], q:'', sort:'best', hideUsed:false, loading:false };
+let state = { items:[], q:'', sort:'best', hideUsed:false, loading:false, sizeSel:null, storeSel:null };
 let watch = JSON.parse(localStorage.getItem('dpf_watch')||'[]');
 const TRENDING = ["airpods pro","nintendo switch 2","levi's 501","air fryer","protein powder","running shoes","stanley tumbler","4k tv"];
 
@@ -239,7 +319,7 @@ async function doSearch(fromHash){
   const q = $('q').value.trim();
   if(!q || state.loading) return;
   if(!fromHash) location.hash = 'q=' + encodeURIComponent(q);
-  state.q=q; state.loading=true; $('go').disabled=true;
+  state.q=q; state.loading=true; state.sizeSel=null; state.storeSel=null; $('go').disabled=true;
   $('hero').style.display='none'; $('curated').style.display='none';
   $('results').innerHTML = toolbarHTML(true) + `<div class="grid">${'<div class="sk"><div class="b"></div><div class="l"></div><div class="l s"></div></div>'.repeat(8)}</div>`;
   const t0 = performance.now();
@@ -265,6 +345,7 @@ function toolbarHTML(loading){
     <button class="ctl ${state.hideUsed?'on':''}" onclick="state.hideUsed=!state.hideUsed;renderResults()">${state.hideUsed?'✓ ':''}New only</button>
     <select class="ctl" onchange="state.sort=this.value;renderResults()">
       <option value="best" ${state.sort==='best'?'selected':''}>Best deal</option>
+      <option value="unit" ${state.sort==='unit'?'selected':''}>Best value per oz/ct</option>
       <option value="low" ${state.sort==='low'?'selected':''}>Price: low → high</option>
       <option value="high" ${state.sort==='high'?'selected':''}>Price: high → low</option>
       <option value="rating" ${state.sort==='rating'?'selected':''}>Top rated</option>
@@ -273,16 +354,57 @@ function toolbarHTML(loading){
   </div>`;
 }
 
+function sizeKey(s){ return s ? s.base+':'+Math.round(s.qty) : null; }
+
+let _chipSizes = [], _chipStores = [];
+function selSize(i){ const k=_chipSizes[i]; state.sizeSel = state.sizeSel===k?null:k; renderResults(); }
+function selStore(i){ const k=_chipStores[i]; state.storeSel = state.storeSel===k?null:k; renderResults(); }
+function chipsHTML(view){
+  // size chips (from parsed titles) + store chips
+  const sizes = new Map(), stores = new Map();
+  for(const v of view){
+    if(v.size){ const k=sizeKey(v.size); if(!sizes.has(k)) sizes.set(k,{label:v.size.label,n:0}); sizes.get(k).n++; }
+    const sk = v.x.store.split(' - ')[0].split(' – ')[0];
+    stores.set(sk, (stores.get(sk)||0)+1);
+  }
+  let html = '';
+  if(sizes.size>=2){
+    const top = [...sizes.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,7);
+    _chipSizes = top.map(([k])=>k);
+    html += `<div class="fchips"><span class="flabel">Size</span>` + top.map(([k,o],i)=>
+      `<button class="fchip ${state.sizeSel===k?'on':''}" onclick="selSize(${i})">${esc(o.label)} <span style="opacity:.6">(${o.n})</span></button>`).join('') + `</div>`;
+  }
+  if(stores.size>=3){
+    const top = [...stores.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+    _chipStores = top.map(([k])=>k);
+    html += `<div class="fchips"><span class="flabel">Store</span>` + top.map(([k,n],i)=>
+      `<button class="fchip ${state.storeSel===k?'on':''}" onclick="selStore(${i})">${esc(k)} <span style="opacity:.6">(${n})</span></button>`).join('') + `</div>`;
+  }
+  return html;
+}
+
 function renderResults(){
-  let items = [...state.items];
-  if(state.hideUsed) items = items.filter(x=>!x.cond);
-  if(state.sort==='best') items.sort((a,b)=>effOf(a)-effOf(b));
-  if(state.sort==='low') items.sort((a,b)=>a.price-b.price);
-  if(state.sort==='high') items.sort((a,b)=>b.price-a.price);
-  if(state.sort==='rating') items.sort((a,b)=>(b.rating||0)-(a.rating||0) || (b.reviews||0)-(a.reviews||0));
-  $('results').innerHTML = toolbarHTML(false) +
-    (items.length ? `<div class="grid">${items.map(cardHTML).join('')}</div>`
-                  : `<div class="msg">No results${state.hideUsed?' (try turning off “New only”)':''}.</div>`);
+  // annotate every item once with parsed size + unit price
+  let view = state.items.map((x,i)=>{
+    if(x._size===undefined) x._size = parseSize(x.title);
+    return {x, i, size:x._size, up:unitPrice(x.price,x._size), eff:effOf(x)};
+  });
+  const all = view;
+  if(state.hideUsed) view = view.filter(v=>!v.x.cond);
+  if(state.sizeSel) view = view.filter(v=>sizeKey(v.size)===state.sizeSel);
+  if(state.storeSel) view = view.filter(v=>v.x.store.split(' - ')[0].split(' – ')[0]===state.storeSel);
+  if(state.sort==='best') view.sort((a,b)=>a.eff-b.eff);
+  if(state.sort==='unit') view.sort((a,b)=>(a.up?a.up.v:1e9)-(b.up?b.up.v:1e9));
+  if(state.sort==='low') view.sort((a,b)=>a.x.price-b.x.price);
+  if(state.sort==='high') view.sort((a,b)=>b.x.price-a.x.price);
+  if(state.sort==='rating') view.sort((a,b)=>(b.x.rating||0)-(a.x.rating||0) || (b.x.reviews||0)-(a.x.reviews||0));
+  // best unit value per base among displayed
+  const bestUnit = {};
+  for(const v of view) if(v.up && !v.x.cond){ const b=v.size.base; if(!bestUnit[b]||v.up.v<bestUnit[b]) bestUnit[b]=v.up.v; }
+  for(const v of view) v.bv = !!(v.up && !v.x.cond && Math.abs(v.up.v-bestUnit[v.size.base])<1e-9 && view.filter(o=>o.size&&o.size.base===v.size.base).length>1);
+  $('results').innerHTML = toolbarHTML(false) + chipsHTML(all) +
+    (view.length ? `<div class="grid">${view.map(cardHTML).join('')}</div>`
+                 : `<div class="msg">No results with these filters — tap an active chip to clear it.</div>`);
 }
 
 function starsHTML(r, n){
@@ -292,15 +414,17 @@ function starsHTML(r, n){
 }
 const abbr = n => n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? (n/1e3).toFixed(n>=1e4?0:1)+'k' : n;
 
-function cardHTML(x){
-  const i = state.items.indexOf(x);
-  const cb = cbRate(x.store), eff = effOf(x);
+function cardHTML(v){
+  const x = v.x, i = v.i;
+  const cb = cbRate(x.store), eff = v.eff;
   const watched = watch.some(w=>w.title===x.title && w.store===x.store);
+  const hints = couponsFor(x.store);
   return `<div class="card" onclick="openItem(${i})">
     <div class="imgwrap">
       ${x.thumb?`<img src="${esc(x.thumb)}" alt="" loading="lazy">`:'<div class="ph">🛒</div>'}
       ${x.tag?`<div class="tagbadge">${esc(x.tag)}</div>`:''}
       ${x.cond?`<div class="condbadge">${esc(x.cond)}</div>`:''}
+      ${v.bv?`<div class="valuebadge">BEST VALUE</div>`:''}
       <button class="heart ${watched?'on':''}" onclick="event.stopPropagation();toggleWatch(${i},this)">${watched?'♥':'♡'}</button>
     </div>
     <div class="cbody">
@@ -311,7 +435,9 @@ function cardHTML(x){
         <span class="eff">${fmt(eff)}</span>
         ${x.oldPrice?`<span class="strike">${fmt(x.oldPrice)}</span>`:(eff<x.price-0.005?`<span class="strike">${fmt(x.price)}</span>`:'')}
       </div>
-      <div class="cbnote">after ~${cb}% cashback at ${esc(x.store)}</div>
+      ${v.size?`<div class="unit">${esc(v.size.label)}${v.up?` · <b>${upStr(v.up)}</b>`:''}</div>`:''}
+      <div class="cbnote">after ~${cb}% cashback</div>
+      ${hints.length?`<div class="couponhint">🎟 ${esc(hints[0].hint)}</div>`:''}
       ${x.delivery?`<div class="deliv">${esc(x.delivery)}</div>`:''}
     </div>
   </div>`;
@@ -366,7 +492,33 @@ async function openItem(i){
         </div>
         ${s.link?`<a class="buy" href="${esc(s.link)}" target="_blank" rel="noopener">Buy →</a>`:''}
       </div>`).join('')}
-    <div class="finequote">Effective price = listed price + shipping − estimated cashback (typical portal/card rates). Tax varies by state. Verified coupon-code auto-testing is on the roadmap.</div>`);
+    ${couponBlock(rows)}
+    ${deliveryBlock(x)}
+    <div class="finequote">Effective price = listed price + shipping − estimated cashback (typical portal/card rates). Tax varies by state. Coupon offers are typical patterns — check the store's app before checkout.</div>`);
+}
+
+function couponBlock(rows){
+  const seen = new Set(), hints = [];
+  for(const s of rows){ for(const h of couponsFor(s.store)){ const k=h.store+h.hint; if(!seen.has(k)){ seen.add(k); hints.push(h); } } }
+  if(!hints.length) return '';
+  return `<div class="sechead" style="margin:24px 0 10px">Stack more savings</div>
+    <div class="tips">${hints.slice(0,6).map(h=>`<div class="tiprow">🎟<span><b>${esc(h.store.split(' - ')[0])}:</b> ${esc(h.hint)}</span></div>`).join('')}</div>`;
+}
+
+function deliveryBlock(x){
+  const q = x.title.split(/[,(]/)[0].trim();
+  return `<div class="sechead" style="margin:24px 0 10px">Need it today? Delivery apps</div>
+    ${DELIVERY.map(d=>`
+      <div class="dcard">
+        <div class="dlogo">${d.icon}</div>
+        <div>
+          <div class="dname">${d.name}</div>
+          <div class="dnote">${d.note}</div>
+          <div class="promotag">${d.promo}</div>
+        </div>
+        <a class="buy" style="margin-left:auto" href="${d.url(q)}" target="_blank" rel="noopener">Check price →</a>
+      </div>`).join('')}
+    <div class="finequote">Heads up: delivery apps typically price items ~10–15% above in-store, before fees — the promos above can flip the math, so compare the final total.</div>`;
 }
 
 /* ---------- watchlist ---------- */
